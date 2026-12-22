@@ -345,6 +345,8 @@ interface GameState {
 
 `pendingOptionId` representa la selección provisional de una respuesta personal antes de confirmarla.
 
+El nombre de esta propiedad es siempre `pendingOptionId`, tanto en el modelo de datos (`GameState`) como en las acciones (`SELECT_ANSWER` la establece, `CONFIRM_ANSWER` la consume y la limpia) y en las reglas del controlador. No se utilizarán nombres alternativos como `selectedOptionId`, `tempSelection` o `currentSelection` en ningún módulo del dominio, del controlador ni de la interfaz.
+
 Las adivinanzas se registrarán al seleccionarlas y se evaluarán inmediatamente.
 
 La corrección se podrá derivar comparando la adivinanza almacenada con la respuesta de la pareja. No necesitamos guardar una segunda copia del resultado.

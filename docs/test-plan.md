@@ -2,307 +2,209 @@
 # Test-Plan.md
 
 **Proyecto:** JuegoParejasFranand  
-**Nombre provisional:** Couple Quiz  
-**Versión:** 0.1  
+**Producto:** Couple Quiz  
+**Versión:** 0.2  
 **Fecha:** 22/12/2026  
-**Estado:** Borrador para revisión  
-**Tipo:** Plan de pruebas y validación.
+**Estado:** Plan de pruebas definido, pendiente de ejecución.
 
 ---
 
-# 1. Objetivo del documento
+# 1. Objetivo
 
-Este documento define la estrategia de pruebas que se utilizará para comprobar que la aplicación cumple los requisitos funcionales, no funcionales y técnicos establecidos en `requirements.md` y `architecture.md`.
+Este documento establece la estrategia de pruebas para validar que Couple Quiz cumple los requisitos definidos en `requirements.md` y respeta las decisiones arquitectónicas de `architecture.md`.
 
-Su objetivo es detectar errores antes, durante y después de la implementación.
+Las pruebas permitirán verificar tanto los comportamientos esperados como la capacidad del programa para rechazar acciones incorrectas, datos inválidos y situaciones límite.
 
-Las pruebas deberán verificar tanto el funcionamiento esperado como el comportamiento de la aplicación ante acciones incorrectas, datos inválidos y situaciones límite.
-
-El desarrollo no se considerará terminado hasta que se hayan ejecutado y superado las pruebas correspondientes.
+El objetivo no es demostrar únicamente que una partida funciona cuando todo sale bien. También debemos intentar romper el funcionamiento del programa para descubrir errores, incoherencias y comportamientos no contemplados.
 
 ## 1.1. Objetivos específicos
 
-- Validar las reglas del juego.
-- Comprobar la integridad de los datos.
+- Validar la integridad del banco de preguntas.
+- Comprobar las reglas del juego.
 - Verificar las transiciones entre fases.
-- Validar los cálculos de puntuación.
-- Detectar errores en la interfaz.
-- Comprobar el funcionamiento en dispositivos móviles.
+- Validar el registro de respuestas y adivinanzas.
+- Comprobar las puntuaciones.
+- Validar el comportamiento de la interfaz.
+- Comprobar el funcionamiento responsivo.
 - Verificar la independencia de conexión a internet.
-- Detectar posibles vulnerabilidades.
+- Detectar vulnerabilidades.
 - Comprobar la ausencia de almacenamiento persistente de respuestas.
-- Evitar regresiones cuando se modifique el código.
+- Evitar regresiones durante las modificaciones del código.
 
 ## 1.2. Documentos de referencia
 
-| Documento | Relación |
+| Documento | Responsabilidad |
 |---|---|
-| `requirements.md` | Define qué debe cumplir el producto. |
-| `architecture.md` | Define cómo se construirá el producto. |
-| `test-plan.md` | Define cómo se comprobará su funcionamiento. |
-
-Los identificadores de criterios de aceptación `AC-001` a `AC-058` deberán mantenerse sincronizados con `requirements.md`.
-
-Los identificadores de casos negativos `NEG-01` a `NEG-18` también deberán conservarse.
+| `requirements.md` | Define qué debe hacer el programa. |
+| `architecture.md` | Define cómo se construirá. |
+| `test-plan.md` | Define cómo se comprobará. |
+| `traceability-matrix.md` | Relaciona cada requisito con sus pruebas. |
+| `question-bank.md` | Define las preguntas y opciones del juego. |
+| `decisions/` | Conserva las decisiones arquitectónicas. |
 
 ---
 
-# 2. Estrategia general de pruebas
+# 2. Principios de validación
 
-Se seguirá una estrategia de pruebas progresiva, comenzando por el núcleo lógico y avanzando hacia la interfaz completa.
+Se aplicarán los siguientes principios:
 
-No se desarrollará toda la aplicación para probarla únicamente al final.
-
-Las pruebas deberán acompañar al desarrollo desde sus primeras etapas.
+1. No considerar implementada una funcionalidad hasta que funcione.
+2. No considerar superada una prueba hasta haberla ejecutado.
+3. No modificar un requisito únicamente para hacer pasar una prueba.
+4. Corregir la causa de los errores, no solamente sus síntomas.
+5. Validar las acciones tanto desde la interfaz como desde el dominio.
+6. Comprobar que una acción incorrecta no modifica el estado de la partida.
+7. Repetir las pruebas relacionadas después de cada corrección.
+8. Mantener identificadores estables para requisitos y pruebas.
+9. No eliminar pruebas fallidas sin documentar el motivo.
+10. No considerar una auditoría automatizada como garantía absoluta de seguridad.
 
 ## 2.1. Niveles de pruebas
 
-### Nivel 1. Pruebas unitarias
+**Pruebas unitarias:** verifican funciones y reglas individuales del dominio.
 
-**Herramienta:** Vitest.
+**Pruebas de integración:** verifican la colaboración entre controlador, dominio, banco de preguntas y representación de la interfaz.
 
-Comprobarán funciones y módulos individuales sin necesidad de ejecutar toda la aplicación.
+**Pruebas E2E:** simulan recorridos completos de los participantes en el navegador.
 
-Se utilizarán principalmente para:
+**Pruebas de interfaz:** verifican tarjetas, botones, indicadores y feedback.
 
-- Validación del banco de preguntas.
-- Validación de identificadores.
-- Reglas de transición.
-- Registro de respuestas.
-- Registro de adivinanzas.
-- Comparación de respuestas.
-- Cálculo de puntuaciones.
-- Rechazo de acciones inválidas.
+**Pruebas de responsividad y accesibilidad:** comprueban la adaptación de la interfaz y la posibilidad de utilizarla mediante diferentes mecanismos de interacción.
 
-El dominio deberá poder probarse independientemente de la interfaz gráfica.
+**Pruebas offline:** comprueban el funcionamiento de la aplicación sin conexión y la gestión de actualizaciones.
 
-### Nivel 2. Pruebas de integración
-
-**Herramientas:** Vitest y dobles de prueba cuando sean necesarios.
-
-Comprobarán la interacción entre diferentes módulos.
-
-Se validarán:
-
-- Comunicación entre controlador y dominio.
-- Actualización del estado.
-- Correspondencia entre estado y pantalla solicitada.
-- Registro de respuestas.
-- Evaluación de adivinanzas.
-- Recuperación de resultados derivados.
-
-No se incorporará una biblioteca adicional de pruebas de DOM salvo que resulte necesaria.
-
-### Nivel 3. Pruebas de extremo a extremo (E2E)
-
-**Herramienta:** Playwright.
-
-Se ejecutará la aplicación en un navegador real controlado por Playwright.
-
-Se comprobarán los recorridos completos del usuario:
-
-- Inicio.
-- Introducción de nombres.
-- Respuestas de A.
-- Adivinanzas de B.
-- Respuestas de B.
-- Adivinanzas de A.
-- Resultados.
-- Nueva partida.
-
-También se comprobarán interacciones, botones, pantallas y navegación.
-
-### Nivel 4. Pruebas de responsividad
-
-**Herramienta:** Playwright y dispositivos físicos.
-
-Se comprobará el comportamiento en diferentes tamaños de pantalla y orientaciones.
-
-### Nivel 5. Pruebas offline
-
-**Herramientas:** Playwright y pruebas manuales.
-
-Se verificará:
-
-- Primera carga con conexión.
-- Preparación de la caché.
-- Registro del Service Worker.
-- Apertura sin conexión.
-- Funcionamiento completo de una partida sin conexión.
-- Actualizaciones de recursos.
-
-### Nivel 6. Pruebas de seguridad
-
-**Herramientas:** pruebas automatizadas, ESLint, auditorías de dependencias y revisión manual.
-
-Se comprobarán:
-
-- Entradas maliciosas.
-- Inyección HTML.
-- Ejecución de JavaScript no autorizado.
-- Dependencias vulnerables.
-- Exposición de datos.
-- Acciones incompatibles con el estado del juego.
-- Ausencia de secretos en el repositorio y en la compilación.
+**Pruebas de seguridad:** comprueban el tratamiento de entradas, el almacenamiento, las comunicaciones y las dependencias.
 
 ---
 
-# 3. Entorno de pruebas
+# 3. Herramientas
 
-## 3.1. Herramientas previstas
-
-| Herramienta | Uso |
+| Herramienta | Responsabilidad |
 |---|---|
-| TypeScript Compiler | Comprobación de tipos. |
+| TypeScript Compiler | Comprobación estática de tipos. |
 | Vitest | Pruebas unitarias. |
-| Playwright | Pruebas E2E. |
-| Vite | Servidor de desarrollo y producción. |
-| ESLint | Análisis estático. |
+| Playwright | Pruebas E2E y de navegador. |
+| Vite | Ejecución y compilación. |
+| ESLint | Análisis estático del código. |
 | npm audit | Auditoría de dependencias. |
 | Git | Control de versiones. |
-| GitHub | Conservación del código y documentación. |
+| GitHub | Conservación del código, documentación y evidencias seleccionadas. |
 
-## 3.2. Entornos de ejecución
+Las herramientas y sus versiones se concretarán durante la preparación del proyecto.
 
-Se diferenciarán tres entornos:
+## 3.1. Entornos
 
-**Desarrollo**
+**Desarrollo:** servidor de Vite para desarrollar y realizar pruebas rápidas.
 
-Aplicación ejecutada mediante el servidor de desarrollo de Vite.
+**Preproducción:** aplicación compilada mediante Vite y servida para comprobar el resultado de producción.
 
-Se utilizará para desarrollar funcionalidades y realizar comprobaciones rápidas.
+**Producción:** aplicación desplegada mediante HTTPS.
 
-**Preproducción**
+Las pruebas de Service Worker, caché y actualización deberán efectuarse sobre una compilación apropiada, no depender exclusivamente del servidor de desarrollo.
 
-Aplicación construida mediante Vite y servida mediante el servidor de previsualización.
+## 3.2. Dispositivos objetivo
 
-Se utilizará para comprobar el resultado real de la compilación.
+La validación contemplará:
 
-**Producción**
+- Chrome en Android.
+- Safari en iOS.
+- Chrome o Chromium en escritorio.
+- Firefox y Edge en escritorio, como navegadores adicionales.
 
-Versión desplegada y accesible mediante HTTPS.
+Las versiones mínimas concretas se fijarán al preparar la matriz de compatibilidad.
 
-Se utilizará para comprobar el comportamiento de la PWA en condiciones reales.
-
-Las pruebas relacionadas con Service Worker y caché deberán realizarse sobre una aplicación compilada, no depender exclusivamente del servidor de desarrollo.
-
-## 3.3. Navegadores y dispositivos
-
-La compatibilidad definitiva deberá concretarse antes de la validación final.
-
-Como referencia inicial se utilizarán:
-
-| Entorno | Configuración |
-|---|---|
-| Escritorio | Google Chrome o Chromium |
-| Móvil Android | Chrome |
-| Móvil iOS | Safari, sujeto a validación de PWA |
-| Tablet | Navegador móvil compatible |
-| Ordenador | Pantalla de resolución amplia |
-
-Playwright permitirá automatizar buena parte de las comprobaciones, pero no sustituirá las pruebas en dispositivos físicos.
+Playwright podrá cubrir una parte importante de estas comprobaciones, pero no sustituirá las pruebas en dispositivos físicos.
 
 ---
 
-# 4. Datos de prueba
+# 4. Datos y preparación de pruebas
 
-Para conseguir resultados reproducibles, utilizaremos datos de prueba controlados y distintos del banco definitivo de preguntas.
+Se utilizarán datos de prueba independientes del banco definitivo de preguntas.
 
-## 4.1. Banco de preguntas de prueba
-
-Se preparará un banco específico para las pruebas.
-
-Características:
+El banco de pruebas deberá contener:
 
 - 20 preguntas.
 - Cuatro opciones por pregunta.
-- Identificadores únicos.
-- Textos válidos.
-- Respuestas conocidas de antemano.
+- Identificadores únicos globalmente para las opciones.
+- Enunciados y opciones válidos.
+- Respuestas previamente definidas para generar escenarios reproducibles.
 
-El banco de pruebas permitirá generar diferentes escenarios sin modificar el banco real del juego.
+## 4.1. Escenarios de puntuación
 
-## 4.2. Escenarios de respuestas
+| Escenario | Puntos A | Puntos B | Resultado |
+|---|---:|---:|---|
+| Ambos aciertan todo | 20 | 20 | Empate |
+| Ambos fallan todo | 0 | 0 | Empate |
+| A obtiene más aciertos | 15 | 12 | Gana A |
+| B obtiene más aciertos | 9 | 17 | Gana B |
+| Ambos obtienen la misma puntuación | 10 | 10 | Empate |
+| A acierta todo y B nada | 20 | 0 | Gana A |
+| A falla todo y B acierta todo | 0 | 20 | Gana B |
 
-Se utilizarán, como mínimo, estos escenarios:
+Las pruebas deberán poder repetir estos escenarios con resultados idénticos.
 
-| Escenario | Aciertos de A | Aciertos de B |
-|---|---:|---:|
-| Ambos aciertan todo | 20 | 20 |
-| Ambos fallan todo | 0 | 0 |
-| A gana | 15 | 12 |
-| B gana | 9 | 17 |
-| Empate parcial | 10 | 10 |
-| A acierta todo y B nada | 20 | 0 |
-| A nada y B todo | 0 | 20 |
-
-Esto permitirá comprobar tanto los cálculos como la identificación correcta del ganador.
-
-## 4.3. Datos de identificación
-
-Se probarán:
-
-- Nombres normales.
-- Campos vacíos.
-- Nombres con espacios iniciales y finales.
-- Nombres repetidos.
-- Nombres de 24 caracteres.
-- Nombres que excedan los 24 caracteres.
-- Nombres con caracteres especiales.
-- Nombres con contenido HTML potencialmente malicioso.
+Se permitirá utilizar fixtures y mecanismos de preparación de datos exclusivos del entorno de pruebas. No se incorporarán controles de manipulación de puntuaciones en la versión de producción.
 
 ---
 
-# 5. Pruebas unitarias
+# 5. Catálogo de pruebas unitarias
 
-Las pruebas unitarias se organizarán por módulos del dominio.
+Las pruebas unitarias se organizarán en torno a los módulos del dominio.
+
+Archivos previstos:
+
+- `gameReducer.test.ts`
+- `scoring.test.ts`
+- `validation.test.ts`
 
 ## 5.1. Validación del banco de preguntas
 
-Archivo previsto: `validation.test.ts`.
-
-| ID | Entrada | Resultado esperado |
+| ID | Entrada o situación | Resultado esperado |
 |---|---|---|
-| UNIT-001 | Banco válido de 20 preguntas | Validación correcta. |
-| UNIT-002 | Banco con 19 preguntas | Validación rechazada. |
-| UNIT-003 | Banco con 21 preguntas | Validación rechazada. |
-| UNIT-004 | Pregunta sin identificador | Validación rechazada. |
-| UNIT-005 | Preguntas con identificadores duplicados | Validación rechazada. |
-| UNIT-006 | Pregunta sin enunciado | Validación rechazada. |
-| UNIT-007 | Pregunta con tres opciones | Validación rechazada. |
-| UNIT-008 | Pregunta con cinco opciones | Validación rechazada. |
-| UNIT-009 | Opción sin identificador | Validación rechazada. |
-| UNIT-010 | Opciones con identificadores duplicados | Validación rechazada. |
-| UNIT-011 | Opción con texto vacío | Validación rechazada. |
-| UNIT-012 | Opciones con textos duplicados | Validación rechazada. |
+| UNIT-001 | Banco válido con 20 preguntas. | Validación correcta. |
+| UNIT-002 | Banco con 19 preguntas. | Validación rechazada. |
+| UNIT-003 | Banco con 21 preguntas. | Validación rechazada. |
+| UNIT-004 | Pregunta sin identificador. | Validación rechazada. |
+| UNIT-005 | Dos preguntas con el mismo identificador. | Validación rechazada. |
+| UNIT-006 | Pregunta sin enunciado. | Validación rechazada. |
+| UNIT-007 | Pregunta con tres opciones. | Validación rechazada. |
+| UNIT-008 | Pregunta con cinco opciones. | Validación rechazada. |
+| UNIT-009 | Opción sin identificador. | Validación rechazada. |
+| UNIT-010 | Dos opciones con identificador duplicado en cualquier posición del banco. | Validación rechazada. |
+| UNIT-011 | Opción con texto vacío. | Validación rechazada. |
+| UNIT-012 | Dos opciones con texto duplicado dentro de una misma pregunta. | Validación rechazada. |
+
+La validación deberá distinguir entre identificadores duplicados y textos duplicados.
+
+Los identificadores de opciones serán únicos globalmente. Los textos deberán ser diferentes dentro de cada pregunta.
 
 ## 5.2. Gestión de transiciones
 
 Archivo previsto: `gameReducer.test.ts`.
 
-Se comprobarán las transiciones válidas y las acciones prohibidas.
-
 | ID | Situación | Resultado esperado |
 |---|---|---|
-| UNIT-013 | Iniciar partida desde `idle` | Pasa a `answering_A`. |
-| UNIT-014 | Confirmar respuesta sin selección | Acción rechazada. |
-| UNIT-015 | Confirmar respuesta válida | Respuesta registrada. |
-| UNIT-016 | Intentar confirmar fuera de fase personal | Acción rechazada. |
-| UNIT-017 | Completar las primeras 19 preguntas de A | Permanece en `answering_A`. |
-| UNIT-018 | Completar pregunta 20 de A | Pasa a `handoff_to_B`. |
-| UNIT-019 | Comenzar transición hacia B | Pasa a `guessing_A_by_B`. |
-| UNIT-020 | Intentar adivinar sin respuestas de A | Acción rechazada. |
-| UNIT-021 | Enviar una adivinanza válida | Adivinanza registrada. |
-| UNIT-022 | Intentar repetir una adivinanza | Acción rechazada. |
-| UNIT-023 | Completar 20 adivinanzas de B | Pasa a `answering_B`. |
-| UNIT-024 | Completar respuestas de B | Pasa a `handoff_to_A`. |
-| UNIT-025 | Comenzar transición hacia A | Pasa a `guessing_B_by_A`. |
-| UNIT-026 | Completar adivinanzas de A | Pasa a `finished`. |
-| UNIT-027 | Intentar finalizar anticipadamente | Acción rechazada. |
-| UNIT-028 | Iniciar una nueva partida | Estado reiniciado. |
-| UNIT-029 | Ejecutar una acción incompatible con la fase | Estado sin modificaciones. |
+| UNIT-013 | Iniciar partida desde `idle`. | Pasa a `answering_A`. |
+| UNIT-014 | Confirmar respuesta sin selección provisional. | Acción rechazada. |
+| UNIT-015 | Confirmar una respuesta personal válida. | Respuesta registrada. |
+| UNIT-016 | Confirmar respuesta fuera de una fase personal. | Acción rechazada. |
+| UNIT-017 | A ha respondido 19 preguntas. | Permanece en `answering_A`, con índice 19. |
+| UNIT-018 | A confirma su vigésima respuesta. | Pasa a `handoff_to_B`, con índice reiniciado. |
+| UNIT-019 | B confirma la transición. | Pasa a `guessing_A_by_B`, con índice 0. |
+| UNIT-020 | B intenta adivinar antes de que A termine de responder. | Acción rechazada. |
+| UNIT-021 | B registra una adivinanza válida. | Adivinanza registrada. |
+| UNIT-022 | Intentar registrar dos veces una adivinanza para la misma pregunta. | Segunda acción rechazada. |
+| UNIT-023 | B registra su vigésima adivinanza y pulsa «Siguiente». | Pasa a `answering_B`, con índice 0. |
+| UNIT-024 | B confirma su vigésima respuesta personal. | Pasa a `handoff_to_A`, con índice reiniciado. |
+| UNIT-025 | A confirma la transición. | Pasa a `guessing_B_by_A`, con índice 0. |
+| UNIT-026 | A registra su vigésima adivinanza y pulsa «Siguiente». | Pasa a `finished`. |
+| UNIT-027 | Intentar finalizar una fase con preguntas pendientes. | Acción rechazada. |
+| UNIT-028 | Iniciar una nueva partida desde `finished`. | Vuelve a `idle` con datos vacíos. |
+| UNIT-029 | Ejecutar una acción incompatible con la fase actual. | Acción rechazada sin alterar el estado. |
 
-Las pruebas deberán verificar también que las acciones inválidas no alteren accidentalmente otras propiedades del estado.
+En las pruebas UNIT-023 y UNIT-026 se comprobará expresamente que la selección de la última adivinanza no provoca por sí misma la transición.
+
+El cambio de fase sucede al pulsar «Siguiente».
 
 ## 5.3. Cálculo de puntuaciones
 
@@ -310,455 +212,231 @@ Archivo previsto: `scoring.test.ts`.
 
 | ID | Situación | Resultado esperado |
 |---|---|---|
-| UNIT-030 | 20 coincidencias de A | 20 puntos. |
-| UNIT-031 | 20 fallos de A | 0 puntos. |
-| UNIT-032 | 10 coincidencias de A | 10 puntos. |
-| UNIT-033 | 20 coincidencias de B | 20 puntos. |
-| UNIT-034 | 20 fallos de B | 0 puntos. |
-| UNIT-035 | 15 coincidencias frente a 12 | Ganador A. |
-| UNIT-036 | 9 coincidencias frente a 17 | Ganador B. |
-| UNIT-037 | 10 coincidencias frente a 10 | Empate. |
-| UNIT-038 | Calcular porcentajes | Porcentaje correcto. |
-| UNIT-039 | Modificar una adivinanza antes de registrarla | Puntuación coherente con los datos definitivos. |
-| UNIT-040 | Datos incompletos | No se generan resultados finales válidos. |
+| UNIT-030 | A acierta las 20 adivinanzas. | 20 puntos. |
+| UNIT-031 | A falla las 20 adivinanzas. | 0 puntos. |
+| UNIT-032 | A acierta 10 adivinanzas. | 10 puntos. |
+| UNIT-033 | B acierta las 20 adivinanzas. | 20 puntos. |
+| UNIT-034 | B falla las 20 adivinanzas. | 0 puntos. |
+| UNIT-035 | A obtiene 15 puntos y B obtiene 12. | Ganador A. |
+| UNIT-036 | A obtiene 9 puntos y B obtiene 17. | Ganador B. |
+| UNIT-037 | A obtiene 10 puntos y B obtiene 10. | Empate. |
+| UNIT-038 | Calcular porcentajes de acierto. | Valores correctos. |
+| UNIT-039 | Registrar una adivinanza mediante selección. | Se registra inmediatamente, sin respuesta provisional. |
+| UNIT-040 | Calcular resultados con datos incompletos. | No se generan resultados finales válidos. |
 
-## 5.4. Inmutabilidad y consistencia
+## 5.4. Integridad e inmutabilidad
+
+Archivo previsto: `gameReducer.test.ts` y `scoring.test.ts`.
 
 | ID | Situación | Resultado esperado |
 |---|---|---|
-| UNIT-041 | Actualizar el estado | El estado anterior no se modifica. |
-| UNIT-042 | Acción rechazada | Se conserva el estado anterior. |
-| UNIT-043 | Registrar dos respuestas en una misma pregunta | La duplicidad se rechaza. |
-| UNIT-044 | Calcular resultados sin alterar respuestas | Las estructuras originales permanecen intactas. |
-| UNIT-045 | Reiniciar partida | Se crean estructuras nuevas y vacías. |
+| UNIT-041 | Actualizar el estado mediante una acción válida. | El estado anterior permanece sin modificar. |
+| UNIT-042 | Ejecutar una acción rechazada. | El estado anterior se conserva. |
+| UNIT-043 | Repetir una acción de registro ya completada. | No se duplica la respuesta ni el registro de puntos. |
+| UNIT-044 | Calcular puntuaciones. | No se modifican las respuestas ni las adivinanzas originales. |
+| UNIT-045 | Crear una nueva partida. | Se generan estructuras nuevas y vacías. |
 
-
-## 5.5. Pruebas de comportamiento temporal
+## 5.5. Comportamiento temporal
 
 Archivo previsto: `gameReducer.test.ts`.
 
 | ID | Situación | Resultado esperado |
 |---|---|---|
-| UNIT-046 | Confirmar una respuesta personal | Registra la respuesta y avanza. |
-| UNIT-047 | Cambiar una selección provisional | Conserva únicamente la última selección. |
-| UNIT-048 | Registrar una adivinanza | El índice permanece sin cambios. |
-| UNIT-049 | Mostrar feedback después de adivinar | El resultado permanece disponible. |
-| UNIT-050 | Continuar después del feedback | Avanza exactamente una pregunta. |
-| UNIT-051 | Continuar sin haber adivinado | Acción rechazada. |
-| UNIT-052 | Completar la última adivinanza | Transición correcta después de CONTINUE. |
-| UNIT-053 | Cambiar de fase | El índice se reinicia a cero. |
-| UNIT-054 | Acceder a un índice fuera del intervalo | Acción rechazada. |
+| UNIT-046 | Confirmar respuesta personal. | Se registra y se avanza una posición, salvo final de fase. |
+| UNIT-047 | Cambiar una selección provisional. | Se conserva únicamente la selección más reciente. |
+| UNIT-048 | Registrar una adivinanza. | El índice permanece sin cambios. |
+| UNIT-049 | Consultar el feedback después de registrar una adivinanza. | El resultado puede derivarse de las respuestas almacenadas. |
+| UNIT-050 | Pulsar «Siguiente» después del feedback. | El índice avanza exactamente una posición o cambia de fase. |
+| UNIT-051 | Intentar continuar sin haber registrado una adivinanza. | Acción rechazada. |
+| UNIT-052 | Completar el último elemento de una fase de adivinanza. | No se alcanza un índice inexistente ni se salta el feedback. |
+| UNIT-053 | Comenzar una nueva fase de preguntas. | Índice reiniciado a cero. |
+| UNIT-054 | Acceder a un índice negativo o superior al límite permitido. | Acción rechazada. |
 
-## 5.6. Pruebas adicionales de datos
+## 5.6. Validación de nombres y contenido
 
 Archivo previsto: `validation.test.ts`.
 
 | ID | Situación | Resultado esperado |
 |---|---|---|
-| UNIT-055 | Nombre vacío después de normalizar | Se aplica nombre predeterminado. |
-| UNIT-056 | Nombre de 24 caracteres | Aceptado. |
-| UNIT-057 | Nombre de más de 24 caracteres | Rechazado. |
-| UNIT-058 | Opciones con texto duplicado | Validación rechazada. |
-| UNIT-059 | Banco de preguntas inválido al iniciar | No se inicia la partida. |
+| UNIT-055 | Nombre vacío o compuesto únicamente por espacios. | Se aplica nombre predeterminado. |
+| UNIT-056 | Nombre de 24 caracteres. | Aceptado. |
+| UNIT-057 | Nombre superior a 24 caracteres. | Rechazado. |
+| UNIT-058 | Opciones con texto duplicado en una pregunta. | Banco rechazado. |
+| UNIT-059 | Intentar iniciar con un banco inválido. | Partida no iniciada. |
+| UNIT-060 | Comparar adivinanza con respuesta original. | Coincidencia o diferencia correctamente identificada. |
+| UNIT-061 | Registrar una opción inexistente en la pregunta actual. | Acción rechazada. |
+| UNIT-062 | Intentar modificar una respuesta personal confirmada. | Acción rechazada y estado intacto. |
+| UNIT-063 | A intenta adivinar antes de que B haya completado sus respuestas personales. | Acción rechazada. |
 
-
+---
 
 # 6. Pruebas de integración
 
-Comprobarán la relación entre el controlador, el dominio y la representación de la aplicación.
+Las pruebas de integración comprobarán que los módulos colaboran correctamente.
 
-## 6.1. Integración del controlador
+Archivo previsto: `gameController.integration.test.ts`.
 
 | ID | Acción | Resultado esperado |
 |---|---|---|
-| INT-001 | Iniciar una partida | Estado e interfaz muestran el inicio de la ronda de A. |
-| INT-002 | Seleccionar una respuesta | La interfaz refleja la selección provisional. |
-| INT-003 | Confirmar una respuesta | El controlador registra la respuesta y avanza. |
-| INT-004 | Enviar una adivinanza | Se registra la elección y se obtiene el resultado. |
-| INT-005 | Acción rechazada por el dominio | La interfaz conserva el estado anterior. |
-| INT-006 | Cambiar de fase | Se solicita la pantalla correspondiente. |
-| INT-007 | Completar una partida | El controlador proporciona los resultados correctos. |
-| INT-008 | Nueva partida | El controlador genera un estado inicial limpio. |
+| INT-001 | Inicializar y comenzar una partida. | Estado y pantalla muestran el inicio de A. |
+| INT-002 | Seleccionar una respuesta provisional. | El estado y la interfaz reflejan la selección. |
+| INT-003 | Confirmar una respuesta. | El controlador registra la respuesta y actualiza la pantalla. |
+| INT-004 | Enviar una adivinanza. | Se registra la elección y se calcula el feedback correcto. |
+| INT-005 | Ejecutar una acción rechazada. | No se modifica la interfaz ni el estado de forma indebida. |
+| INT-006 | Completar las adivinanzas de B. | Se cambia a las respuestas personales de B tras continuar. |
+| INT-007 | Completar una partida. | Se obtienen resultados coherentes con las respuestas registradas. |
+| INT-008 | Reiniciar una partida. | Se presenta un nuevo estado vacío. |
 
-## 6.2. Integridad visual y estado
-
-Se comprobará que:
-
-- La pregunta mostrada coincide con `currentQuestionIndex`.
-- Las opciones corresponden a la pregunta activa.
-- El progreso representa la fase actual.
-- Los botones reflejan los estados habilitados y deshabilitados.
-- Las respuestas confirmadas no pueden volver a modificarse.
-- Los resultados mostrados coinciden con los cálculos del dominio.
-
-La interfaz no deberá calcular puntuaciones por su cuenta.
+También se comprobará que la interfaz no implemente por su cuenta las reglas de puntuación.
 
 ---
 
-# 7. Pruebas de extremo a extremo (E2E)
+# 7. Pruebas de interfaz gráfica
+
+Las pruebas de interfaz comprobarán las pantallas y los elementos visuales sin depender necesariamente de una partida completa.
+
+Archivo previsto: `ui.spec.ts`.
+
+| ID | Prueba | Resultado esperado |
+|---|---|---|
+| UI-001 | Abrir la aplicación. | Se muestra la pantalla inicial. |
+| UI-002 | Comprobar los campos de identificación. | Los nombres son opcionales y respetan el límite establecido. |
+| UI-003 | Cambiar de participante. | Se muestran las identificaciones correspondientes. |
+| UI-004 | Mostrar una tarjeta de pregunta. | Aparecen enunciado y cuatro botones. |
+| UI-005 | Mostrar una pregunta. | No aparecen preguntas adicionales. |
+| UI-006 | Seleccionar una respuesta personal. | La opción seleccionada queda visualmente destacada. |
+| UI-007 | Avanzar de pregunta. | El indicador refleja el progreso real. |
+| UI-008 | Obtener un acierto. | Opción correcta identificada en verde, con icono y texto. |
+| UI-009 | Obtener un fallo. | Elección incorrecta roja y respuesta correcta verde. |
+| UI-010 | Mostrar una transición. | No se revelan las respuestas personales. |
+| UI-011 | Mostrar resultados. | Se presentan puntuaciones, porcentajes y ganador o empate. |
+| UI-012 | Evaluar una adivinanza. | Los botones de opciones quedan bloqueados. |
+| UI-013 | Mantener el feedback. | El resultado permanece visible hasta pulsar «Siguiente». |
+
+Las comprobaciones de interfaz deberán utilizar selectores accesibles y evitar depender de detalles internos frágiles del HTML.
+
+---
+
+# 8. Pruebas de extremo a extremo (E2E)
 
 Archivo previsto: `completeGame.spec.ts`.
 
-Se utilizará Playwright para ejecutar partidas completas.
+Los escenarios utilizarán datos de prueba controlados, de modo que las puntuaciones esperadas sean conocidas.
 
-## 7.1. E2E-001: partida completa con nombres personalizados
+| ID | Escenario | Resultado esperado |
+|---|---|---|
+| E2E-001 | Partida completa con nombres personalizados. | Juego finalizado y resultados correctos. |
+| E2E-002 | Partida completa sin nombres. | Se muestran Persona A y Persona B. |
+| E2E-003 | Ambos participantes aciertan todo. | 20/20 y empate. |
+| E2E-004 | Ambos participantes fallan todo. | 0/20 y empate. |
+| E2E-005 | A obtiene una puntuación superior. | A aparece como ganador. |
+| E2E-006 | B obtiene una puntuación superior. | B aparece como ganador. |
+| E2E-007 | Ambos obtienen la misma puntuación parcial. | Se muestra empate. |
+| E2E-008 | Completar una partida y comenzar otra. | No se conserva información anterior. |
+| E2E-009 | Intentar acceder a fases posteriores prematuramente. | No se permite saltar fases. |
+| E2E-010 | Realizar pulsaciones rápidas y repetidas. | No se duplican registros, puntos ni transiciones. |
 
-**Objetivo:** comprobar el flujo normal completo.
+## 8.1. Requisitos de la E2E-001
 
-Preparación:
+Deberá comprobar:
 
-- Abrir la aplicación.
-- Introducir un nombre para A.
-- Introducir un nombre para B.
+1. Inicio con nombres personalizados.
+2. Veinte respuestas de A.
+3. Transición hacia B.
+4. Veinte adivinanzas de B.
+5. Veinte respuestas de B.
+6. Transición hacia A.
+7. Veinte adivinanzas de A.
+8. Pantalla de resultados.
+9. Puntuaciones correctas.
 
-Ejecución:
-
-1. Iniciar partida.
-2. A responde las 20 preguntas.
-3. Comprobar la transición.
-4. B adivina las 20 respuestas de A.
-5. B responde las 20 preguntas.
-6. Comprobar la transición.
-7. A adivina las 20 respuestas de B.
-8. Llegar a resultados.
-
-Resultado esperado:
-
-- No se permite saltarse ninguna fase.
-- Los participantes aparecen identificados correctamente.
-- Las respuestas se corresponden con sus participantes.
-- Las puntuaciones coinciden con el escenario preparado.
-- Se muestra correctamente el ganador o empate.
-
-## 7.2. E2E-002: partida sin nombres
-
-**Objetivo:** comprobar la identificación predeterminada.
-
-Resultado esperado:
-
-- A aparece como Persona A.
-- B aparece como Persona B.
-- La partida funciona normalmente.
-
-## 7.3. E2E-003: partida con todos los aciertos
-
-**Objetivo:** verificar la puntuación máxima.
-
-Resultado esperado:
-
-- A obtiene 20 puntos.
-- B obtiene 20 puntos.
-- Se muestra empate.
-
-## 7.4. E2E-004: partida con todos los fallos
-
-**Objetivo:** verificar la puntuación mínima.
-
-Resultado esperado:
-
-- A obtiene 0 puntos.
-- B obtiene 0 puntos.
-- Se muestra empate.
-
-## 7.5. E2E-005: victoria de A
-
-**Objetivo:** comprobar la correspondencia entre respuestas, adivinanzas y resultados.
-
-Resultado esperado:
-
-- Las puntuaciones coinciden con los datos de prueba.
-- A aparece como ganador.
-
-## 7.6. E2E-006: victoria de B
-
-Resultado esperado:
-
-- Las puntuaciones coinciden con los datos de prueba.
-- B aparece como ganador.
-
-## 7.7. E2E-007: empate parcial
-
-Resultado esperado:
-
-- Ambos obtienen la misma puntuación.
-- Se muestra empate.
-- No se identifica incorrectamente un ganador.
-
-## 7.8. E2E-008: reinicio de partida
-
-Ejecución:
-
-1. Completar una partida.
-2. Iniciar una nueva.
-3. Comprobar respuestas, adivinanzas y puntuaciones.
-
-Resultado esperado:
-
-- No existe información de la partida anterior.
-- El juego comienza desde la primera pregunta.
-- Los nombres pueden introducirse de nuevo.
-
-## 7.9. E2E-009: protección de transiciones
-
-Se intentará interactuar con controles de fases posteriores antes de alcanzar esas fases.
-
-Resultado esperado:
-
-- No se puede saltar de fase.
-- No se pueden iniciar adivinanzas prematuramente.
-- No se puede llegar a resultados con preguntas pendientes.
-
-## 7.10. E2E-010: protección frente a pulsaciones repetidas
-
-Se simularán pulsaciones rápidas sobre botones de selección, confirmación y continuación.
-
-Resultado esperado:
-
-- No se duplican respuestas.
-- No se duplican puntos.
-- No se omiten preguntas.
-- No se generan transiciones incorrectas.
+Los demás escenarios podrán compartir parte de este flujo mediante funciones auxiliares de prueba, sin duplicar innecesariamente código.
 
 ---
 
-# 8. Matriz de pruebas de aceptación
+# 9. Pruebas de funcionamiento offline
 
-Esta matriz relaciona los requisitos de `requirements.md` con las pruebas que aportarán evidencia de cumplimiento.
+Archivo previsto: `offline.spec.ts`.
 
-## 8.1. Inicio e identificación
-
-| Criterio | Prueba principal | Nivel |
+| ID | Prueba | Resultado esperado |
 |---|---|---|
-| AC-001 | E2E-001 / E2E-002 | E2E |
-| AC-002 | INT-001 | Integración |
-| AC-003 | E2E-002 | E2E |
-| AC-004 | E2E-002 | E2E |
-| AC-005 | E2E-001 | E2E |
-| AC-006 | Prueba de normalización de nombres | Unit / E2E |
-| AC-007 | Prueba de límite de 24 caracteres | Unit / E2E |
-| AC-008 | INT-001 / E2E-008 | Integración / E2E |
+| OFF-001 | Primera carga y preparación de caché. | Service Worker activo y recursos esenciales disponibles. |
+| OFF-002 | Completar partida sin conexión. | Toda la partida funciona sin internet. |
+| OFF-003 | Aplicar actualización de la PWA. | No se interrumpe una partida activa y la nueva versión se aplica de forma controlada. |
 
-## 8.2. Preguntas y respuestas personales
+## 9.1. OFF-001: preparación inicial
 
-| Criterio | Prueba principal | Nivel |
-|---|---|---|
-| AC-009 | UNIT-001 / UNIT-002 / UNIT-003 | Unit |
-| AC-010 | E2E-001 | E2E |
-| AC-011 | INT-002 / E2E-001 | Integración / E2E |
-| AC-012 | INT-002 | Integración |
-| AC-013 | Prueba de selección múltiple provisional | Unit / E2E |
-| AC-014 | UNIT-014 | Unit |
-| AC-015 | UNIT-015 / INT-003 | Unit / Integración |
-| AC-016 | UNIT-043 / E2E-009 | Unit / E2E |
-| AC-017 | E2E-001 | E2E |
+1. Abrir la aplicación con conexión.
+2. Esperar al registro y activación del Service Worker.
+3. Comprobar la disponibilidad de los recursos esenciales.
+4. Verificar que la aplicación queda preparada para trabajar offline.
 
-## 8.3. Adivinanzas y evaluación
+## 9.2. OFF-002: partida sin conexión
 
-| Criterio | Prueba principal | Nivel |
-|---|---|---|
-| AC-018 | UNIT-020 / E2E-009 | Unit / E2E |
-| AC-019 | Pruebas de comparación de respuestas | Unit |
-| AC-020 | UNIT-030 / UNIT-033 | Unit |
-| AC-021 | UNIT-031 / UNIT-034 | Unit |
-| AC-022 | Prueba visual de feedback correcto | E2E |
-| AC-023 | Prueba visual de feedback incorrecto | E2E |
-| AC-024 | Prueba de iconos y textos accesibles | E2E |
-| AC-025 | Prueba de bloqueo de opciones | E2E |
-| AC-026 | UNIT-022 / E2E-010 | Unit / E2E |
-| AC-027 | Prueba de avance sin adivinanza | Unit / E2E |
-| AC-028 | UNIT-023 / E2E-009 | Unit / E2E |
+La prueba se divide en dos situaciones complementarias.
 
-## 8.4. Transiciones
+### 9.2.1. OFF-002-A: apertura sin conexión con caché precargada
 
-| Criterio | Prueba principal | Nivel |
-|---|---|---|
-| AC-029 | UNIT-018 / E2E-001 | Unit / E2E |
-| AC-030 | Prueba de contenido de pantalla de transición | E2E |
-| AC-031 | UNIT-023 / INT-006 | Unit / Integración |
-| AC-032 | UNIT-024 / E2E-001 | Unit / E2E |
-| AC-033 | UNIT-026 / E2E-001 | Unit / E2E |
+Verifica que la aplicación funciona sin conexión desde el momento en que se abre, siempre que la caché se haya preparado previamente.
 
-## 8.5. Resultados
+1. Preparar previamente la aplicación con conexión y esperar al registro del Service Worker.
+2. Cerrar la aplicación.
+3. Desactivar la conexión.
+4. Abrir la aplicación.
+5. Comenzar una partida.
+6. Completar las cuatro fases de preguntas y adivinanzas.
+7. Llegar a resultados.
 
-| Criterio | Prueba principal | Nivel |
-|---|---|---|
-| AC-034 | E2E-001 | E2E |
-| AC-035 | UNIT-035 / UNIT-036 | Unit |
-| AC-036 | UNIT-038 | Unit |
-| AC-037 | UNIT-035 / UNIT-036 | Unit |
-| AC-038 | UNIT-037 / E2E-007 | Unit / E2E |
-| AC-039 | E2E-008 | E2E |
-| AC-040 | E2E-008 | E2E |
+La prueba deberá demostrar que ninguna funcionalidad necesaria depende de una petición externa y que la aplicación se carga íntegramente desde la caché del Service Worker.
 
-## 8.6. Offline, almacenamiento y seguridad
+### 9.2.2. OFF-002-B: pérdida de conexión durante una partida
 
-| Criterio | Prueba principal | Nivel |
-|---|---|---|
-| AC-041 | OFF-001 | E2E / Manual |
-| AC-042 | OFF-002 | E2E / Manual |
-| AC-043 | SEC-001 | E2E |
-| AC-044 | SEC-002 | E2E |
-| AC-045 | SEC-003 | E2E |
-| AC-046 | SEC-004 | E2E |
-| AC-047 | SEC-005 | Revisión estática |
-| AC-048 | SEC-006 | E2E |
-| AC-049 | SEC-007 | Auditoría |
-| AC-050 | OFF-003 | E2E / Manual |
+Verifica que una interrupción de la red mientras se juega no impide completar la partida. Esta situación es especialmente relevante porque simula condiciones reales de movilidad.
 
-## 8.7. Responsividad y accesibilidad
+1. Abrir la aplicación con conexión.
+2. Comenzar una partida.
+3. Avanzar hasta una fase intermedia (por ejemplo, mitad de las respuestas de A o durante las adivinanzas de B).
+4. Desactivar la conexión mientras la partida está en curso.
+5. Continuar jugando: completar las fases restantes (responder, adivinar, transiciones).
+6. Llegar a resultados y verificar que las puntuaciones son correctas.
+7. Reactivar la conexión y comprobar que la aplicación se recupera sin errores.
 
-| Criterio | Prueba principal | Nivel |
-|---|---|---|
-| AC-051 | RES-001 | E2E |
-| AC-052 | RES-002 | E2E |
-| AC-053 | RES-003 | E2E |
-| AC-054 | RES-004 | E2E |
-| AC-055 | RES-005 | E2E |
-| AC-056 | RES-006 | E2E |
-| AC-057 | RES-007 | E2E |
-| AC-058 | RES-008 | E2E / Manual |
+La prueba deberá demostrar que una pérdida de red durante cualquier fase no interrumpe el juego, no corrompe los datos de la partida y no impide la visualización de resultados.
 
+## 9.3. OFF-003: actualizaciones
 
-## 8.8. Pruebas visuales adicionales
-
-| Criterio | Prueba principal | Nivel |
-|---|---|---|
-| AC-022 | Feedback de acierto con opción verde e icono | E2E |
-| AC-023 | Feedback de error con elección roja y respuesta correcta verde | E2E |
-| AC-024 | Comprobación de texto descriptivo e iconos | E2E |
-| AC-030 | Comprobar que la pantalla de transición no muestra respuestas | E2E |
-| AC-055 | Comprobar tamaño y separación de controles | E2E / Manual |
-
-### Validación del feedback
-
-Se verificará expresamente que:
-
-1. Después de registrar una adivinanza el índice no avanza.
-2. Las opciones quedan bloqueadas.
-3. El resultado permanece visible.
-4. La acción siguiente avanza una sola pregunta.
-5. No se registran puntos duplicados.
-
----
-
-# 9. Pruebas negativas y de casos límite
-
-Se comprobarán expresamente los 18 casos negativos identificados en `requirements.md`.
-
-| ID | Acción de prueba | Resultado esperado |
-|---|---|---|
-| NEG-01 | Introducir un banco con 19 preguntas. | Rechazo de validación. |
-| NEG-02 | Introducir un banco con 21 preguntas. | Rechazo de validación. |
-| NEG-03 | Introducir una pregunta con tres opciones. | Rechazo de validación. |
-| NEG-04 | Introducir una pregunta con cinco opciones. | Rechazo de validación. |
-| NEG-05 | Eliminar el identificador de una pregunta. | Rechazo de validación. |
-| NEG-06 | Repetir el identificador de una pregunta. | Rechazo de validación. |
-| NEG-07 | Repetir el identificador de una opción. | Rechazo de validación. |
-| NEG-08 | Introducir una opción vacía. | Rechazo de validación. |
-| NEG-09 | Intentar adivinar antes de que A responda. | Acción rechazada. |
-| NEG-10 | Intentar terminar con preguntas pendientes. | Acción rechazada. |
-| NEG-11 | Introducir un identificador de opción inexistente. | Acción rechazada. |
-| NEG-12 | Registrar varias veces la misma adivinanza. | No se duplican puntos. |
-| NEG-13 | Simular pulsaciones repetidas. | Una sola operación válida. |
-| NEG-14 | Modificar una respuesta confirmada. | Acción rechazada. |
-| NEG-15 | Recargar durante una partida. | Vuelta al inicio sin recuperar la partida. |
-| NEG-16 | Desconectar internet durante una partida. | El juego continúa. |
-| NEG-17 | Introducir HTML o JavaScript en un nombre. | Se muestra como texto sin ejecutarse. |
-| NEG-18 | Utilizar una pantalla extremadamente estrecha. | Interfaz utilizable y sin desbordamientos. |
-
-Cada caso deberá disponer de una prueba reproducible o de una comprobación manual documentada.
-
----
-
-# 10. Pruebas específicas de funcionamiento offline
-
-Se utilizará el archivo previsto `offline.spec.ts`.
-
-## 10.1. OFF-001: primera carga y preparación de caché
-
-Procedimiento:
-
-1. Iniciar la aplicación con conexión.
-2. Esperar a que se registre y active el Service Worker.
-3. Comprobar que los recursos necesarios se han almacenado correctamente.
-4. Comprobar que la aplicación está preparada para funcionar offline.
-
-Resultado esperado:
-
-Los recursos necesarios para abrir y utilizar la aplicación están disponibles localmente.
-
-## 10.2. OFF-002: partida completa sin conexión
-
-Procedimiento:
-
-1. Realizar la preparación inicial con conexión.
-2. Desactivar la conexión de red.
-3. Recargar la aplicación.
-4. Iniciar una partida.
-5. Completar las dos rondas de respuestas.
-6. Completar las dos rondas de adivinanzas.
-7. Acceder a los resultados.
-
-Resultado esperado:
-
-La aplicación funciona íntegramente sin conexión.
-
-No aparecen errores que impidan continuar la partida.
-
-## 10.3. OFF-003: actualización de la aplicación
-
-Procedimiento:
-
-1. Preparar una versión inicial de la aplicación.
-2. Simular o desplegar una nueva versión.
+1. Cargar una versión de producción.
+2. Publicar o simular una versión nueva.
 3. Detectar la actualización.
 4. Mantener una partida en curso.
-5. Comprobar que no se produce una recarga forzada.
+5. Verificar que no se produce una recarga forzada.
 6. Finalizar la partida.
-7. Aplicar la actualización.
-8. Volver a abrir la aplicación.
-
-Resultado esperado:
-
-La actualización no interrumpe una partida activa.
-
-La nueva versión se carga correctamente cuando se autoriza el cambio.
-
-## 10.4. OFF-004: recursos ausentes
-
-Se comprobará el comportamiento cuando un recurso estático no pueda recuperarse desde la red ni desde la caché.
-
-Resultado esperado:
-
-La aplicación no deberá presentar una pantalla de juego aparentemente funcional cuando falten recursos esenciales.
-
-Se mostrará un error controlado cuando no sea posible iniciar correctamente.
+7. Aplicar la nueva versión.
+8. Comprobar su funcionamiento.
 
 ---
 
-# 11. Pruebas específicas de seguridad y privacidad
+# 10. Pruebas de seguridad y privacidad
 
-Se utilizará un bloque de pruebas identificadas como `SEC`.
+Archivo previsto: `security.spec.ts`, junto con comprobaciones estáticas y auditorías.
 
-## 11.1. SEC-001: independencia de servicios externos
+| ID | Prueba | Resultado esperado |
+|---|---|---|
+| SEC-001 | Inspeccionar peticiones durante el juego. | La lógica no depende de servicios externos. |
+| SEC-002 | Inspeccionar transmisión de respuestas. | Ninguna respuesta se envía a terceros. |
+| SEC-003 | Inspeccionar almacenamiento persistente. | No hay respuestas en LocalStorage, SessionStorage, IndexedDB o cookies. |
+| SEC-004 | Recargar durante una partida. | Se vuelve al inicio sin recuperar la partida. |
+| SEC-005 | Revisar secretos y credenciales. | No hay secretos en el repositorio ni en el frontend compilado. |
+| SEC-006 | Introducir contenido HTML o JavaScript malicioso. | Se representa como texto y no se ejecuta. |
+| SEC-007 | Auditar dependencias. | Se analizan y documentan las vulnerabilidades detectadas. |
 
-Se inspeccionarán las peticiones generadas durante una partida.
+## 10.1. SEC-001 y SEC-002
 
-Resultado esperado:
+Se distinguirá entre la descarga de recursos estáticos, comprobaciones técnicas de actualización y el envío de información de los participantes.
 
-Las operaciones del juego no dependen de APIs o servidores externos.
+Se comprobará que la lógica del juego puede ejecutarse sin servicios externos y que las respuestas no se envían a terceros.
 
-## 11.2. SEC-002: ausencia de transmisión de respuestas
-
-Se observarán las peticiones de red durante todas las fases.
-
-Resultado esperado:
-
-Las respuestas y adivinanzas no se transmiten a servicios remotos.
-
-La carga de recursos estáticos se diferenciará de cualquier envío de datos de participantes.
-
-## 11.3. SEC-003: almacenamiento de información
+## 10.2. SEC-003
 
 Se inspeccionarán:
 
@@ -766,426 +444,274 @@ Se inspeccionarán:
 - SessionStorage.
 - IndexedDB.
 - Cookies.
-- Otras estructuras de almacenamiento controladas por la aplicación.
+- Cachés controladas por la aplicación.
 
-Resultado esperado:
+El Service Worker podrá almacenar recursos estáticos, pero nunca respuestas personales.
 
-No existen respuestas personales almacenadas persistentemente en el dispositivo.
+## 10.3. SEC-004
 
-La caché del Service Worker podrá contener recursos estáticos, pero nunca respuestas de la partida.
+Se registrarán varias respuestas durante una partida y se recargará la aplicación.
 
-## 11.4. SEC-004: recarga y pérdida de información
+El resultado esperado será el inicio limpio.
 
-Procedimiento:
+## 10.4. SEC-005
 
-1. Iniciar una partida.
-2. Registrar varias respuestas.
-3. Recargar la aplicación.
-4. Comprobar el estado.
+Se revisarán archivos, configuración, dependencias y compilación.
 
-Resultado esperado:
+No deberán existir tokens, claves privadas ni credenciales incorporadas al frontend.
 
-La aplicación vuelve al inicio y no recupera las respuestas anteriores.
+## 10.5. SEC-006
 
-## 11.5. SEC-005: ausencia de secretos
-
-Se revisarán:
-
-- Archivos del repositorio.
-- Variables de entorno.
-- Configuraciones.
-- Código compilado.
-- Dependencias.
-
-Resultado esperado:
-
-No existen claves privadas, tokens ni credenciales incorporadas al frontend.
-
-## 11.6. SEC-006: prueba de inyección HTML
-
-Se introducirá un nombre con contenido potencialmente malicioso.
-
-Ejemplo de entrada de prueba:
+Se utilizará una entrada de prueba:
 
 ```html
 <img src=x onerror="window.__xssExecuted=true">
 ```
 
-Resultado esperado:
+Se comprobará que:
 
-- El contenido aparece representado como texto.
-- No se crea un elemento HTML procedente del nombre.
-- No se ejecuta JavaScript introducido por el usuario.
+- Se muestra como texto.
+- No se crea un elemento HTML procedente de la entrada.
+- No se ejecuta el código.
+- El indicador de prueba `window.__xssExecuted` no cambia a `true`.
 
-La prueba deberá utilizar un indicador controlado para comprobar que no se ha ejecutado el código.
+## 10.6. SEC-007
 
-## 11.7. SEC-007: auditoría de dependencias
+La auditoría de dependencias se realizará mediante las herramientas disponibles en el proyecto.
 
-Se ejecutarán las auditorías disponibles sobre las dependencias del proyecto.
+Las alertas detectadas deberán analizarse, corregirse o justificarse.
 
-Resultado esperado:
-
-- Se identifican dependencias vulnerables.
-- Se documentan los resultados.
-- Se corrigen o justifican los riesgos detectados.
-- No se incorporan dependencias innecesarias.
-
-Una alerta de auditoría no se considerará resuelta simplemente porque el programa siga funcionando.
+Una auditoría sin alertas no equivale a una garantía absoluta de seguridad.
 
 ---
 
-# 12. Pruebas de responsividad y accesibilidad
+# 11. Pruebas de responsividad y accesibilidad
 
-Se utilizará `responsive.spec.ts`.
+Archivo previsto: `responsive.spec.ts`.
 
-## 12.1. RES-001: móvil pequeño
+| ID | Prueba | Resultado esperado |
+|---|---|---|
+| RES-001 | Móvil pequeño de 320 px. | Interfaz utilizable. |
+| RES-002 | Móviles de 360, 390 y 430 px. | Diseño adaptado. |
+| RES-003 | Tablet y escritorio. | Diseño proporcionado. |
+| RES-004 | Comprobar desbordamientos. | Sin desplazamiento horizontal innecesario. |
+| RES-005 | Comprobar botones. | Objetivo táctil de diseño de aproximadamente 44 × 44 px como mínimo. |
+| RES-006 | Mostrar textos largos. | Sin solapamientos ni roturas visuales. |
+| RES-007 | Comprobar feedback. | No depende exclusivamente del color. |
+| RES-008 | Navegación con teclado. | Controles principales utilizables. |
+| RES-009 | Cambiar orientación. | Interfaz utilizable en vertical y horizontal. |
+| RES-010 | Móvil extremadamente estrecho de 280 px. | Interfaz utilizable y sin desplazamiento horizontal innecesario. |
 
-Ancho orientativo: 320 píxeles.
-
-Comprobar:
-
-- Tarjetas.
-- Enunciados.
-- Botones.
-- Espaciado.
-- Progreso.
-- Navegación.
-
-Resultado esperado:
-
-La interfaz puede utilizarse sin desplazamiento horizontal.
-
-## 12.2. RES-002: móvil estándar y grande
-
-Anchos orientativos:
-
-- 360 píxeles.
-- 390 píxeles.
-- 430 píxeles.
-
-Resultado esperado:
-
-Los elementos mantienen proporciones y espacios adecuados.
-
-## 12.3. RES-003: tablet y escritorio
-
-Se probarán tamaños orientativos:
-
-- 768 píxeles.
-- 1024 píxeles.
-- 1280 píxeles.
-
-Resultado esperado:
-
-La interfaz se adapta sin deformaciones ni espacios desproporcionados.
-
-## 12.4. RES-004: desbordamientos
-
-Se comprobarán:
-
-- Ancho del documento.
-- Ancho de tarjetas.
-- Ancho de botones.
-- Textos largos.
-
-Resultado esperado:
-
-No existen desbordamientos horizontales innecesarios.
-
-## 12.5. RES-005: tamaño de botones
-
-Se establecerá como objetivo de diseño un área interactiva de aproximadamente 44 × 44 píxeles CSS como mínimo para los controles principales.
-
-Resultado esperado:
-
-Los botones resultan cómodos para la interacción táctil.
-
-## 12.6. RES-006: textos largos
-
-Se probarán:
-
-- Enunciados extensos.
-- Opciones largas.
-- Nombres de participantes largos.
-
-Resultado esperado:
-
-Los textos se adaptan y no rompen la tarjeta ni se superponen con otros elementos.
-
-## 12.7. RES-007: información visual
-
-Se comprobará que el feedback de aciertos y errores incorpora color, iconos y texto.
-
-Resultado esperado:
-
-La información es comprensible incluso sin distinguir los colores.
-
-## 12.8. RES-008: teclado
-
-Se comprobará:
-
-- Navegación entre controles.
-- Orden lógico del foco.
-- Activación de botones.
-- Visibilidad del foco.
-- Acceso a las funciones principales.
-
-Resultado esperado:
-
-Las operaciones principales no dependen exclusivamente de pulsaciones táctiles.
-
-## 12.9. RES-009: orientación
-
-Se comprobará el comportamiento en orientación vertical y horizontal.
-
-Resultado esperado:
-
-Las tarjetas y controles siguen siendo utilizables.
-
-## 12.10. Pruebas de accesibilidad adicionales
+## 11.1. Comprobaciones de accesibilidad
 
 Se comprobarán:
 
 - Visibilidad del foco.
-- Orden lógico de navegación mediante teclado.
-- Actualización del foco al cambiar de pantalla.
-- Anuncio comprensible de los resultados de una adivinanza.
-- Identificación accesible de los botones.
-- Respeto a la preferencia de movimiento reducido del sistema cuando existan animaciones.
+- Orden lógico de navegación.
+- Activación de controles mediante teclado.
+- Etiquetas accesibles.
+- Contraste.
+- Comunicación del resultado de las adivinanzas.
+- Actualización del foco después de cambios de pantalla.
+- Preferencia de movimiento reducido cuando existan animaciones.
+
+Se utilizará una región accesible para comunicar el resultado de una adivinanza.
+
+El objetivo táctil de 44 × 44 píxeles será una decisión de diseño del proyecto, no una afirmación de cumplimiento automático de todas las normas de accesibilidad.
 
 ---
 
-# 13. Pruebas adicionales de robustez
+# 12. Casos negativos y relación con las pruebas
 
-Además de los casos identificados, se realizarán pruebas para descubrir comportamientos no contemplados.
+| ID | Situación | Prueba asociada | Resultado esperado |
+|---|---|---|---|
+| NEG-01 | Banco con 19 preguntas. | UNIT-002 | Rechazo. |
+| NEG-02 | Banco con 21 preguntas. | UNIT-003 | Rechazo. |
+| NEG-03 | Pregunta con tres opciones. | UNIT-007 | Rechazo. |
+| NEG-04 | Pregunta con cinco opciones. | UNIT-008 | Rechazo. |
+| NEG-05 | Pregunta sin identificador. | UNIT-004 | Rechazo. |
+| NEG-06 | Preguntas con identificadores duplicados. | UNIT-005 | Rechazo. |
+| NEG-07 | Opciones con identificadores duplicados. | UNIT-010 | Rechazo. |
+| NEG-08 | Opción vacía. | UNIT-011 | Rechazo. |
+| NEG-09 | B intenta adivinar antes de tiempo. | UNIT-020 | Rechazo. |
+| NEG-10 | Intentar finalizar con preguntas pendientes. | UNIT-027 | Rechazo. |
+| NEG-11 | Introducir un identificador de opción inexistente. | UNIT-061 | Rechazo. |
+| NEG-12 | Registrar repetidamente la misma adivinanza. | UNIT-022 | No se duplican puntos. |
+| NEG-13 | Pulsaciones rápidas y repetidas. | E2E-010 | No se duplican acciones. |
+| NEG-14 | Modificar respuesta confirmada. | UNIT-062 | Rechazo. |
+| NEG-15 | Recargar durante una partida. | SEC-004 | Vuelta al inicio. |
+| NEG-16 | Desconectar internet durante una partida. | OFF-002 | La partida continúa. |
+| NEG-17 | Nombre con contenido malicioso. | SEC-006 | Se representa como texto. |
+| NEG-18 | Utilizar pantalla de 280 px. | RES-010 | Interfaz utilizable. |
 
-## 13.1. Pruebas de secuencia
-
-Se intentará:
-
-- Iniciar una partida varias veces consecutivas.
-- Continuar sin responder.
-- Repetir acciones.
-- Ejecutar transiciones fuera de orden.
-- Terminar fases prematuramente.
-- Reiniciar desde diferentes pantallas.
-
-La aplicación deberá mantener siempre un estado coherente.
-
-## 13.2. Pruebas de integridad
-
-Se introducirán estados artificiales que no deberían poder producirse durante una partida normal.
-
-Ejemplos:
-
-- Índice de pregunta negativo.
-- Índice superior a 19.
-- Preguntas incompletas.
-- Adivinanzas sin respuestas originales.
-- Opciones inexistentes.
-- Fases incompatibles con los datos almacenados.
-
-El dominio deberá rechazar las operaciones que no cumplan las reglas establecidas.
-
-## 13.3. Pruebas de regresión
-
-Cada vez que se modifique una funcionalidad existente, deberán ejecutarse las pruebas relacionadas.
-
-Antes de considerar terminada una modificación relevante, se ejecutará el conjunto completo de pruebas definido para la fase correspondiente.
+Además de estas situaciones, se probarán estados internos artificiales que no deberían poder producirse mediante la interfaz normal.
 
 ---
 
-# 14. Trazabilidad de las pruebas
+# 13. Orden de ejecución
 
-La relación entre requisitos, implementación y pruebas deberá conservarse durante todo el desarrollo.
+Las pruebas se desarrollarán y ejecutarán progresivamente.
 
-La estructura de trazabilidad será:
+## Etapa 1. Análisis estático
 
-```mermaid
-flowchart TD
-    A["Requisitos AC-001 a AC-058"]
-    B["Casos negativos NEG-01 a NEG-18"]
-    C["Pruebas unitarias"]
-    D["Pruebas de integración"]
-    E["Pruebas E2E"]
-    F["Pruebas de seguridad y offline"]
-    G["Evidencias de ejecución"]
-    H["Validación del MVP"]
-
-    A --> C
-    A --> D
-    A --> E
-    A --> F
-    B --> C
-    B --> E
-    B --> F
-    C --> G
-    D --> G
-    E --> G
-    F --> G
-    G --> H
-```
-
-Cada criterio deberá tener:
-
-1. Identificador.
-2. Prueba relacionada.
-3. Resultado esperado.
-4. Resultado obtenido.
-5. Estado de validación.
-
-Estados permitidos:
-
-- `NOT_IMPLEMENTED`: funcionalidad todavía no implementada.
-- `NOT_TESTED`: prueba pendiente de ejecución.
-- `PASSED`: prueba superada.
-- `FAILED`: prueba fallida.
-- `BLOCKED`: prueba bloqueada por una dependencia.
-- `NOT_APPLICABLE`: prueba no aplicable, con justificación.
-
-No se marcarán pruebas como superadas sin evidencia de ejecución.
-
----
-
-# 15. Proceso de ejecución y validación
-
-El orden general será el siguiente:
-
-## Etapa 1. Validación estática
-
-Antes de ejecutar pruebas funcionales:
-
-- Comprobar tipos.
-- Analizar código.
-- Revisar dependencias.
-- Detectar errores de compilación.
+- Comprobación de TypeScript.
+- ESLint.
+- Revisión de errores de compilación.
 
 ## Etapa 2. Pruebas unitarias
 
-Ejecutar las pruebas del dominio.
-
-Si fallan, se corregirá la lógica antes de continuar.
+- Validación del banco.
+- Reglas del juego.
+- Transiciones.
+- Puntuaciones.
+- Integridad del estado.
 
 ## Etapa 3. Pruebas de integración
 
-Comprobar que controlador y dominio trabajan correctamente.
+- Controlador.
+- Dominio.
+- Actualización de estado.
+- Representación de datos.
 
 ## Etapa 4. Pruebas de interfaz y E2E
 
-Ejecutar los recorridos completos de usuario.
+- Pantallas.
+- Tarjetas.
+- Botones.
+- Transiciones.
+- Partidas completas.
+- Reinicio.
 
 ## Etapa 5. Offline y seguridad
 
-Comprobar la PWA y las medidas de seguridad.
+- Caché.
+- Service Worker.
+- Desconexión.
+- Actualizaciones.
+- Entradas maliciosas.
+- Auditoría de dependencias.
 
-## Etapa 6. Dispositivos físicos
+## Etapa 6. Pruebas de dispositivos físicos
 
-Validar las condiciones reales de utilización en móvil.
+- Android.
+- iOS.
+- Tablet.
+- Escritorio.
 
 ## Etapa 7. Regresión final
 
-Volver a ejecutar el conjunto completo de pruebas.
+Ejecución del conjunto completo de pruebas después de las correcciones finales.
 
 ---
 
-# 16. Comandos de validación previstos
+# 14. Comandos de validación previstos
 
-Los siguientes comandos se incorporarán al proyecto mediante `package.json`:
+Los comandos se configurarán en `package.json` durante la inicialización del proyecto.
 
 | Comando | Función |
 |---|---|
-| `npm run typecheck` | Comprobar los tipos TypeScript. |
+| `npm run typecheck` | Comprobar tipos. |
 | `npm run lint` | Analizar el código. |
 | `npm run test` | Ejecutar pruebas unitarias. |
-| `npm run test:e2e` | Ejecutar pruebas de navegador. |
+| `npm run test:e2e` | Ejecutar pruebas E2E. |
 | `npm run build` | Construir la aplicación. |
-| `npm run preview` | Servir la compilación para revisión. |
+| `npm run preview` | Probar la compilación. |
 | `npm audit` | Auditar dependencias. |
 
-Las pruebas deberán poder ejecutarse de manera repetible.
-
-No dependerán de que una persona tenga que introducir manualmente todas las respuestas en cada ejecución.
-
-Los escenarios E2E se automatizarán siempre que resulte viable.
+Las pruebas se diseñarán para que sean repetibles y no necesiten introducir manualmente las 80 decisiones de cada partida.
 
 ---
 
-# 17. Evidencias y registro de resultados
+# 15. Registro de resultados
 
-Cada ejecución relevante deberá dejar constancia de:
+Cada ejecución relevante registrará:
 
 - Fecha.
-- Versión o commit probado.
+- Commit probado.
 - Entorno.
-- Comando ejecutado o procedimiento manual.
-- Pruebas realizadas.
+- Identificador de prueba.
 - Resultado obtenido.
-- Errores encontrados.
+- Incidencias.
 - Correcciones realizadas.
 
-Para las pruebas E2E fallidas se conservarán, cuando sea útil:
+Se utilizarán los siguientes estados:
 
-- Capturas de pantalla.
-- Trazas de Playwright.
-- Mensajes de error.
-- Registros de consola.
-- Información de la ejecución.
+| Estado | Significado |
+|---|---|
+| `NOT_IMPLEMENTED` | Funcionalidad no implementada. |
+| `NOT_TESTED` | Prueba todavía no ejecutada. |
+| `PASSED` | Prueba superada con evidencia. |
+| `FAILED` | Prueba fallida. |
+| `BLOCKED` | Prueba bloqueada por otra dependencia. |
+| `NOT_APPLICABLE` | No aplicable, con justificación. |
 
-Los resultados de las pruebas se utilizarán para justificar el estado de cada criterio de aceptación.
+Las pruebas E2E fallidas podrán conservar capturas, trazas, mensajes de error y registros de consola.
 
----
-
-# 18. Criterios de finalización de las pruebas
-
-El MVP podrá considerarse validado cuando:
-
-1. Todos los criterios de aceptación aplicables hayan superado sus pruebas.
-2. Los casos negativos hayan sido comprobados.
-3. No existan errores críticos o altos sin resolver.
-4. Las pruebas unitarias se ejecuten correctamente.
-5. Las pruebas de integración se ejecuten correctamente.
-6. Los recorridos E2E principales finalicen correctamente.
-7. Se haya validado el funcionamiento offline.
-8. No se transmitan respuestas a servicios remotos.
-9. No se almacenen respuestas persistentemente.
-10. Se hayan revisado las dependencias.
-11. La interfaz sea utilizable en los tamaños de pantalla previstos.
-12. Se hayan realizado pruebas manuales en dispositivos físicos.
-13. La documentación refleje el estado real de implementación.
-
-No se exigirá que todas las advertencias de herramientas externas sean inexistentes, pero cualquier riesgo detectado deberá analizarse y documentarse.
+No se marcarán pruebas como superadas por el mero hecho de haber escrito su definición.
 
 ---
 
-# 19. Gestión de errores encontrados durante las pruebas
+# 16. Gestión de errores
 
 Cuando una prueba falle:
 
-1. Se identificará el módulo responsable.
-2. Se reproducirá el error.
-3. Se documentará la causa.
-4. Se analizará si el problema afecta a otros módulos.
-5. Se corregirá la implementación.
-6. Se repetirá la prueba que falló.
-7. Se ejecutarán las pruebas relacionadas para comprobar que no se han introducido regresiones.
+1. Reproducir el error.
+2. Identificar el módulo responsable.
+3. Analizar la causa.
+4. Documentar la incidencia.
+5. Corregir la implementación.
+6. Ejecutar nuevamente la prueba.
+7. Ejecutar las pruebas relacionadas.
+8. Comprobar que no aparecen regresiones.
 
-Si el error revela un requisito incompleto o contradictorio, se revisará `requirements.md` antes de modificar arbitrariamente el comportamiento.
+Cuando el error revele un requisito ambiguo, se revisará primero `requirements.md`.
 
-Si afecta a la estructura técnica, se revisará `architecture.md`.
+Cuando afecte a la estructura técnica, se revisará `architecture.md`.
 
-Los errores no deberán solucionarse introduciendo excepciones que contradigan las reglas generales del juego.
+No se introducirán excepciones que contradigan las reglas generales del producto simplemente para conseguir que una prueba pase.
 
 ---
 
-# 20. Estado del documento
+# 17. Criterios de finalización
 
-**Versión:** 0.1  
-**Estado:** Borrador para revisión.
+El MVP podrá considerarse validado cuando:
 
-Este documento establece la estrategia de validación del MVP de Couple Quiz.
+- Todos los criterios de aceptación aplicables hayan superado sus pruebas.
+- Los 18 casos negativos estén comprobados.
+- No existan errores críticos o altos sin resolver.
+- Las pruebas unitarias se ejecuten correctamente.
+- Las pruebas de integración se ejecuten correctamente.
+- Los recorridos E2E principales finalicen correctamente.
+- Se haya validado el funcionamiento offline.
+- Se haya comprobado la privacidad de las respuestas.
+- Se hayan revisado las dependencias.
+- La interfaz sea utilizable en los tamaños previstos.
+- Se hayan realizado pruebas en dispositivos físicos.
+- La documentación refleje el estado real de implementación.
 
-Las pruebas aquí definidas todavía no se han ejecutado.
+Los riesgos aceptados deberán quedar documentados.
 
-Su implementación comenzará una vez que la especificación funcional y la arquitectura hayan sido aprobadas.
+---
 
-El desarrollo seguirá una estrategia de pruebas progresiva, utilizando las pruebas para orientar la implementación y detectar errores antes de considerar terminada cada funcionalidad.
+# 18. Trazabilidad
+
+La relación detallada entre criterios de aceptación, casos negativos y pruebas se encuentra en:
+
+`traceability-matrix.md`
+
+Este documento complementa el plan de pruebas y forma parte de la documentación de referencia.
+
+Cualquier modificación de un criterio deberá comprobar su impacto en la matriz.
+
+---
+
+# 19. Estado del documento
+
+**Versión:** 0.2  
+**Estado:** Plan de pruebas definido, pendiente de ejecución.
+
+Las pruebas descritas son especificaciones de validación y todavía no constituyen resultados de ejecución.
+
+Su implementación comenzará durante las fases de desarrollo correspondientes.
+
+El proyecto utilizará las pruebas como instrumento para orientar la programación, detectar errores y demostrar que cada funcionalidad satisface sus requisitos.

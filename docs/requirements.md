@@ -163,7 +163,7 @@ Cada pregunta contendrá:
 
 Cada opción contendrá:
 
-- Identificador único dentro de la pregunta.
+- Identificador único en todo el banco de preguntas. No podrán existir dos opciones con el mismo identificador, aunque pertenezcan a preguntas diferentes.
 - Texto descriptivo.
 
 Los identificadores permitirán comparar las elecciones sin depender del contenido textual.
