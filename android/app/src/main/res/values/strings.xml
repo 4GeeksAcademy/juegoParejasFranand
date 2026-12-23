@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Couple Quiz</string>
+    <string name="title_activity_main">Couple Quiz</string>
+    <string name="package_name">com.couplequiz.app</string>
+    <string name="custom_url_scheme">com.couplequiz.app</string>
+</resources>
