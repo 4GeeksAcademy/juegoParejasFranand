@@ -326,7 +326,7 @@ Do not discard uncommitted changes.
 
 Do not rewrite Git history without explicit authorization.
 
-Do not push changes to the remote repository unless requested.
+When implementation progress is substantial, ask the user whether they want to stage, commit and push the changes to the remote repository. Do not push without explicit confirmation.
 
 Never commit generated dependencies, build output, secrets or local environment files.
 
