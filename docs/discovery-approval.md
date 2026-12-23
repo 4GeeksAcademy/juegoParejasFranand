@@ -76,7 +76,7 @@ El banco de preguntas se considera aprobado editorialmente, pero esto no equival
 | Modelo de datos | Definido | Incluye `GameState`, `GamePhase`, `GameAnswers`, `GameGuesses`, `QuestionMetadata` y `pendingOptionId` |
 | Transiciones y fases | Definidas | 8 fases y 7 acciones |
 | Sistema de puntuación | Definido | Correspondencia de respuestas, puntuación y resultados |
-| Banco de preguntas | Aprobado editorialmente | 20 preguntas, 4 opciones cada una y 5 categorías |
+| Banco de preguntas | Aprobado editorialmente | 8 preguntas, 4 opciones cada una y 4 dimensiones |
 | Plan de pruebas | Definido | 117 pruebas planificadas |
 | Matriz de trazabilidad | Actualizada | 60 criterios y 18 casos negativos trazados |
 | Decisiones arquitectónicas | Aceptadas | 3 ADR |
@@ -140,7 +140,7 @@ Durante la revisión posterior se detectaron cinco problemas adicionales:
 
 | ID | Hallazgo | Corrección aplicada | Estado |
 |---|---|---|---|
-| H-07 | UNIT-039 estaba ubicado en la sección de puntuación, pero su descripción no correspondía a una comprobación del cálculo de puntos. | Se reformuló para verificar que un acierto entre las 20 preguntas aporta exactamente un punto. | Resuelto |
+| H-07 | UNIT-039 estaba ubicado en la sección de puntuación, pero su descripción no correspondía a una comprobación del cálculo de puntos. | Se reformuló para verificar que un acierto entre las 8 preguntas aporta exactamente un punto. | Resuelto |
 | H-08 | UNIT-059 mezclaba responsabilidades del dominio y del controlador. | Se separó la validación de metadatos en el dominio de la validación del banco completo en el controlador. | Resuelto |
 | H-09 | Faltaba una prueba de integración para comprobar que el controlador rechaza un banco inválido. | Se incorporó INT-009. | Resuelto |
 | H-10 | La matriz no reflejaba adecuadamente la cobertura de AC-009 y AC-020. | Se actualizaron las referencias a las pruebas correspondientes. | Resuelto |
@@ -230,7 +230,7 @@ Se han contrastado los siguientes elementos:
 | PR-01 | Estructura de carpetas definida. | Sí | Documentada en arquitectura. |
 | PR-02 | Herramientas y versiones previstas. | Sí | Documentadas en arquitectura y plan de pruebas. |
 | PR-03 | Comandos previstos del proyecto. | Sí | Documentados en arquitectura. |
-| PR-04 | Banco de preguntas completo. | Sí | 20 preguntas aprobadas editorialmente. |
+| PR-04 | Banco de preguntas completo. | Sí | 8 preguntas aprobadas editorialmente. |
 | PR-05 | Fixtures para pruebas reproducibles. | Parcial | Se ha definido su ubicación y necesidad, pero los archivos de fixtures todavía deben crearse durante la implementación de las pruebas. |
 | PR-06 | README informativo. | Sí | README redactado. Pendiente de completar instrucciones de instalación tras inicializar el proyecto npm. |
 
@@ -248,7 +248,7 @@ Se han contrastado los siguientes elementos:
 | DA-06 | Sin framework de componentes. | TypeScript nativo y API DOM son suficientes para el MVP. | architecture.md |
 | DA-07 | Evaluación inmediata de adivinanzas. | La selección se registra y evalúa sin confirmación previa. | requirements.md, architecture.md |
 | DA-08 | Actualización controlada de la PWA. | No se fuerza una recarga durante una partida activa. | ADR-003, architecture.md |
-| DA-09 | Banco de preguntas estático y fijo. | 20 preguntas, 5 categorías y sin aleatorización en el MVP. | requirements.md, question-bank.md |
+| DA-09 | Banco de preguntas estático y fijo. | 8 preguntas, 4 dimensiones y sin aleatorización en el MVP. | requirements.md, question-bank.md |
 | DA-10 | Sin historial ni estadísticas persistentes. | Los datos se pierden al recargar o cerrar la aplicación. | ADR-002 |
 
 ---

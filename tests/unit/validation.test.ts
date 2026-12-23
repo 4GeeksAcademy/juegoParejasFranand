@@ -9,25 +9,25 @@ import questions from "../../src/data/questions";
 // ─── UNIT-001 a UNIT-012: Validación del banco de preguntas ────────────────
 
 describe("validateQuestionBank", () => {
-  it("UNIT-001: Banco válido con 20 preguntas", () => {
+  it("UNIT-001: Banco válido con 8 preguntas", () => {
     const result = validateQuestionBank(questions);
     expect(result.valid).toBe(true);
     expect(result.errors).toHaveLength(0);
   });
 
-  it("UNIT-002: Banco con 19 preguntas", () => {
-    const invalid = questions.slice(0, 19);
+  it("UNIT-002: Banco con 7 preguntas", () => {
+    const invalid = questions.slice(0, 7);
     const result = validateQuestionBank(invalid);
     expect(result.valid).toBe(false);
-    expect(result.errors.some((e) => e.includes("19"))).toBe(true);
+    expect(result.errors.some((e) => e.includes("7"))).toBe(true);
   });
 
-  it("UNIT-003: Banco con 21 preguntas", () => {
+  it("UNIT-003: Banco con 9 preguntas", () => {
     const extra = { ...questions[0]!, id: "extra" };
     const invalid = [...questions, extra];
     const result = validateQuestionBank(invalid);
     expect(result.valid).toBe(false);
-    expect(result.errors.some((e) => e.includes("21"))).toBe(true);
+    expect(result.errors.some((e) => e.includes("9"))).toBe(true);
   });
 
   it("UNIT-004: Pregunta sin identificador", () => {
@@ -157,7 +157,7 @@ describe("validateQuestionMetadata", () => {
       id: q.id,
       optionIds: q.options.map((o) => o.id),
     }));
-    expect(validateQuestionMetadata(fullMetadata.slice(0, 19)).valid).toBe(false);
+    expect(validateQuestionMetadata(fullMetadata.slice(0, 7)).valid).toBe(false);
     expect(validateQuestionMetadata(fullMetadata).valid).toBe(true);
 
     // Metadatos con optionIds incorrectos

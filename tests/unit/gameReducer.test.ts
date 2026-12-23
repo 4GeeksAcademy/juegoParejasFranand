@@ -116,11 +116,11 @@ describe("CONFIRM_ANSWER", () => {
     expect(error).not.toBeNull();
   });
 
-  it("UNIT-017: A ha respondido 19 preguntas, permanece en answering_A con índice 19", () => {
+  it("UNIT-017: A ha respondido 7 preguntas, permanece en answering_A con índice 7", () => {
     const state = startGame();
-    // Responder 19 preguntas
+    // Responder 7 preguntas
     let current = state;
-    for (let i = 0; i < 19; i++) {
+    for (let i = 0; i < 7; i++) {
       const { state: s1 } = gameReducer(current, {
         type: "SELECT_OPTION",
         optionId: testMetadata[i]!.optionIds[0]!,
@@ -129,11 +129,11 @@ describe("CONFIRM_ANSWER", () => {
       current = s2;
     }
     expect(current.phase).toBe("answering_A");
-    expect(current.currentQuestionIndex).toBe(19);
-    expect(Object.keys(current.answers.A)).toHaveLength(19);
+    expect(current.currentQuestionIndex).toBe(7);
+    expect(Object.keys(current.answers.A)).toHaveLength(7);
   });
 
-  it("UNIT-018: A confirma su vigésima respuesta y pasa a handoff_to_B", () => {
+  it("UNIT-018: A confirma su octava respuesta y pasa a handoff_to_B", () => {
     let current = startGame();
     for (let i = 0; i < TOTAL_QUESTIONS; i++) {
       const { state: s1 } = gameReducer(current, {

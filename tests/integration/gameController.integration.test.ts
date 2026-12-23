@@ -38,7 +38,7 @@ describe("GameController", () => {
     expect(controller.getState().gameState.phase).toBe("answering_A");
     expect(controller.getActiveParticipantName()).toBe("Alice");
 
-    // A responde 20 preguntas
+    // A responde 8 preguntas
     for (let i = 0; i < TOTAL_QUESTIONS; i++) {
       const question = controller.getCurrentQuestion();
       expect(question).not.toBeNull();
@@ -57,7 +57,7 @@ describe("GameController", () => {
     const handoffErr1 = controller.handoff();
     expect(handoffErr1).toBeNull();
 
-    // B adivina 20 respuestas de A
+    // B adivina 8 respuestas de A
     expect(controller.getState().gameState.phase).toBe("guessing_A_by_B");
     expect(controller.getActiveParticipantName()).toBe("Bob");
 
@@ -70,7 +70,7 @@ describe("GameController", () => {
       expect(nextErr).toBeNull();
     }
 
-    // B responde 20 preguntas
+    // B responde 8 preguntas
     expect(controller.getState().gameState.phase).toBe("answering_B");
     expect(controller.getActiveParticipantName()).toBe("Bob");
 
@@ -88,7 +88,7 @@ describe("GameController", () => {
     const handoffErr2 = controller.handoff();
     expect(handoffErr2).toBeNull();
 
-    // A adivina 20 respuestas de B
+    // A adivina 8 respuestas de B
     expect(controller.getState().gameState.phase).toBe("guessing_B_by_A");
     expect(controller.getActiveParticipantName()).toBe("Alice");
 

@@ -123,7 +123,7 @@ Se utilizarán datos de prueba independientes del banco definitivo de preguntas.
 
 El banco de pruebas deberá contener:
 
-- 20 preguntas.
+- 8 preguntas.
 - Cuatro opciones por pregunta.
 - Identificadores únicos globalmente para las opciones.
 - Enunciados y opciones válidos.
@@ -133,13 +133,13 @@ El banco de pruebas deberá contener:
 
 | Escenario | Puntos A | Puntos B | Resultado |
 |---|---:|---:|---|
-| Ambos aciertan todo | 20 | 20 | Empate |
+| Ambos aciertan todo | 8 | 8 | Empate |
 | Ambos fallan todo | 0 | 0 | Empate |
 | A obtiene más aciertos | 15 | 12 | Gana A |
 | B obtiene más aciertos | 9 | 17 | Gana B |
 | Ambos obtienen la misma puntuación | 10 | 10 | Empate |
-| A acierta todo y B nada | 20 | 0 | Gana A |
-| A falla todo y B acierta todo | 0 | 20 | Gana B |
+| A acierta todo y B nada | 8 | 0 | Gana A |
+| A falla todo y B acierta todo | 0 | 8 | Gana B |
 
 Las pruebas deberán poder repetir estos escenarios con resultados idénticos.
 
@@ -155,33 +155,33 @@ Los fixtures utilizarán el banco de preguntas aprobado como fuente de datos. No
 
 Las respuestas se construirán mediante los identificadores de opciones de cada pregunta, respetando su orden.
 
-### Escenario principal: puntuaciones 15/20 y 12/20
+### Escenario principal: puntuaciones 6/8 y 5/8
 
 Respuestas personales:
 
-- A selecciona la primera opción en las 20 preguntas.
-- B selecciona la segunda opción en las 20 preguntas.
+- A selecciona la primera opción en las 8 preguntas.
+- B selecciona la segunda opción en las 8 preguntas.
 
 Adivinanzas de A sobre B:
 
-- Primeras 15 preguntas: segunda opción.
-- Últimas 5 preguntas: tercera opción.
+- Primeras 6 preguntas: segunda opción.
+- Últimas 2 preguntas: tercera opción.
 
-Resultado esperado: 15/20.
+Resultado esperado: 6/8.
 
 Adivinanzas de B sobre A:
 
-- Primeras 12 preguntas: primera opción.
-- Últimas 8 preguntas: cuarta opción.
+- Primeras 5 preguntas: primera opción.
+- Últimas 3 preguntas: cuarta opción.
 
-Resultado esperado: 12/20.
+Resultado esperado: 5/8.
 
 ### Escenarios adicionales
 
 Se prepararán generadores para:
 
-- Ambos participantes obtienen 20/20.
-- Ambos participantes obtienen 0/20.
+- Ambos participantes obtienen 8/8.
+- Ambos participantes obtienen 0/8.
 - A gana.
 - B gana.
 - Ambos empatan.
@@ -205,9 +205,9 @@ Archivos previstos:
 
 | ID | Entrada o situación | Resultado esperado |
 |---|---|---|
-| UNIT-001 | Banco válido con 20 preguntas. | Validación correcta. |
-| UNIT-002 | Banco con 19 preguntas. | Validación rechazada. |
-| UNIT-003 | Banco con 21 preguntas. | Validación rechazada. |
+| UNIT-001 | Banco válido con 8 preguntas. | Validación correcta. |
+| UNIT-002 | Banco con 7 preguntas. | Validación rechazada. |
+| UNIT-003 | Banco con 9 preguntas. | Validación rechazada. |
 | UNIT-004 | Pregunta sin identificador. | Validación rechazada. |
 | UNIT-005 | Dos preguntas con el mismo identificador. | Validación rechazada. |
 | UNIT-006 | Pregunta sin enunciado. | Validación rechazada. |
@@ -232,16 +232,16 @@ Archivo previsto: `gameReducer.test.ts`.
 | UNIT-014 | Confirmar respuesta sin selección provisional. | Acción rechazada. |
 | UNIT-015 | Confirmar una respuesta personal válida. | Respuesta registrada. |
 | UNIT-016 | Confirmar respuesta fuera de una fase personal. | Acción rechazada. |
-| UNIT-017 | A ha respondido 19 preguntas. | Permanece en `answering_A`, con índice 19. |
-| UNIT-018 | A confirma su vigésima respuesta. | Pasa a `handoff_to_B`, con índice reiniciado. |
+| UNIT-017 | A ha respondido 7 preguntas. | Permanece en `answering_A`, con índice 7. |
+| UNIT-018 | A confirma su octava respuesta. | Pasa a `handoff_to_B`, con índice reiniciado. |
 | UNIT-019 | B confirma la transición. | Pasa a `guessing_A_by_B`, con índice 0. |
 | UNIT-020 | B intenta adivinar antes de que A termine de responder. | Acción rechazada. |
 | UNIT-021 | B registra una adivinanza válida. | Adivinanza registrada. |
 | UNIT-022 | Intentar registrar dos veces una adivinanza para la misma pregunta. | Segunda acción rechazada. |
-| UNIT-023 | B registra su vigésima adivinanza y pulsa «Siguiente». | Pasa a `answering_B`, con índice 0. |
-| UNIT-024 | B confirma su vigésima respuesta personal. | Pasa a `handoff_to_A`, con índice reiniciado. |
+| UNIT-023 | B registra su octava adivinanza y pulsa «Siguiente». | Pasa a `answering_B`, con índice 0. |
+| UNIT-024 | B confirma su octava respuesta personal. | Pasa a `handoff_to_A`, con índice reiniciado. |
 | UNIT-025 | A confirma la transición. | Pasa a `guessing_B_by_A`, con índice 0. |
-| UNIT-026 | A registra su vigésima adivinanza y pulsa «Siguiente». | Pasa a `finished`. |
+| UNIT-026 | A registra su octava adivinanza y pulsa «Siguiente». | Pasa a `finished`. |
 | UNIT-027 | Intentar finalizar una fase con preguntas pendientes. | Acción rechazada. |
 | UNIT-028 | Iniciar una nueva partida desde `finished`. | Vuelve a `idle` con datos vacíos. |
 | UNIT-029 | Ejecutar una acción incompatible con la fase actual. | Acción rechazada sin alterar el estado. |
@@ -256,16 +256,16 @@ Archivo previsto: `scoring.test.ts`.
 
 | ID | Situación | Resultado esperado |
 |---|---|---|
-| UNIT-030 | A acierta las 20 adivinanzas. | 20 puntos. |
-| UNIT-031 | A falla las 20 adivinanzas. | 0 puntos. |
+| UNIT-030 | A acierta las 8 adivinanzas. | 8 puntos. |
+| UNIT-031 | A falla las 8 adivinanzas. | 0 puntos. |
 | UNIT-032 | A acierta 10 adivinanzas. | 10 puntos. |
-| UNIT-033 | B acierta las 20 adivinanzas. | 20 puntos. |
-| UNIT-034 | B falla las 20 adivinanzas. | 0 puntos. |
+| UNIT-033 | B acierta las 8 adivinanzas. | 8 puntos. |
+| UNIT-034 | B falla las 8 adivinanzas. | 0 puntos. |
 | UNIT-035 | A obtiene 15 puntos y B obtiene 12. | Ganador A. |
 | UNIT-036 | A obtiene 9 puntos y B obtiene 17. | Ganador B. |
 | UNIT-037 | A obtiene 10 puntos y B obtiene 10. | Empate. |
 | UNIT-038 | Calcular porcentajes de acierto. | Valores correctos. |
-| UNIT-039 | A obtiene exactamente un acierto entre las 20 preguntas. | 1 punto. |
+| UNIT-039 | A obtiene exactamente un acierto entre las 8 preguntas. | 1 punto. |
 | UNIT-040 | Calcular resultados con datos incompletos. | No se generan resultados finales válidos. |
 
 ## 5.4. Integridad e inmutabilidad
@@ -373,27 +373,27 @@ Los escenarios utilizarán datos de prueba controlados, de modo que las puntuaci
 |---|---|---|
 | E2E-001 | Partida completa con nombres personalizados. | Juego finalizado y resultados correctos. |
 | E2E-002 | Partida completa sin nombres. | Se muestran Persona A y Persona B. |
-| E2E-003 | Ambos participantes aciertan todo. | 20/20 y empate. |
-| E2E-004 | Ambos participantes fallan todo. | 0/20 y empate. |
+| E2E-003 | Ambos participantes aciertan todo. | 8/8 y empate. |
+| E2E-004 | Ambos participantes fallan todo. | 0/8 y empate. |
 | E2E-005 | A obtiene una puntuación superior. | A aparece como ganador. |
 | E2E-006 | B obtiene una puntuación superior. | B aparece como ganador. |
 | E2E-007 | Ambos obtienen la misma puntuación parcial. | Se muestra empate. |
 | E2E-008 | Completar una partida y comenzar otra. | No se conserva información anterior. |
 | E2E-009 | Intentar acceder a fases posteriores prematuramente. | No se permite saltar fases. |
 | E2E-010 | Realizar pulsaciones rápidas y repetidas. | No se duplican registros, puntos ni transiciones. |
-| E2E-011 | Comprobar el orden del banco de preguntas y opciones durante las cuatro fases. | Ambos participantes reciben exactamente las mismas 20 preguntas, con las mismas cuatro opciones y en idéntico orden. |
+| E2E-011 | Comprobar el orden del banco de preguntas y opciones durante las cuatro fases. | Ambos participantes reciben exactamente las mismas 8 preguntas, con las mismas cuatro opciones y en idéntico orden. |
 
 ## 8.1. Requisitos de la E2E-001
 
 Deberá comprobar:
 
 1. Inicio con nombres personalizados.
-2. Veinte respuestas de A.
+2. 8 respuestas de A.
 3. Transición hacia B.
-4. Veinte adivinanzas de B.
-5. Veinte respuestas de B.
+4. 8 adivinanzas de B.
+5. 8 respuestas de B.
 6. Transición hacia A.
-7. Veinte adivinanzas de A.
+7. 8 adivinanzas de A.
 8. Pantalla de resultados.
 9. Puntuaciones correctas.
 
@@ -572,8 +572,8 @@ El objetivo táctil de 44 × 44 píxeles será una decisión de diseño del proy
 
 | ID | Situación | Prueba asociada | Resultado esperado |
 |---|---|---|---|
-| NEG-01 | Banco con 19 preguntas. | UNIT-002 | Rechazo. |
-| NEG-02 | Banco con 21 preguntas. | UNIT-003 | Rechazo. |
+| NEG-01 | Banco con 7 preguntas. | UNIT-002 | Rechazo. |
+| NEG-02 | Banco con 9 preguntas. | UNIT-003 | Rechazo. |
 | NEG-03 | Pregunta con tres opciones. | UNIT-007 | Rechazo. |
 | NEG-04 | Pregunta con cinco opciones. | UNIT-008 | Rechazo. |
 | NEG-05 | Pregunta sin identificador. | UNIT-004 | Rechazo. |
@@ -665,7 +665,7 @@ Los comandos se configurarán en `package.json` durante la inicialización del p
 | `npm run preview` | Probar la compilación. |
 | `npm audit` | Auditar dependencias. |
 
-Las pruebas se diseñarán para que sean repetibles y no necesiten introducir manualmente las 80 decisiones de cada partida.
+Las pruebas se diseñarán para que sean repetibles y no necesiten introducir manualmente las 32 decisiones de cada partida.
 
 ---
 

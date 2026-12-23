@@ -76,7 +76,7 @@ flowchart TD
 
 **Dominio:** valida las acciones, administra el estado, aplica las transiciones y calcula los resultados.
 
-**Banco de preguntas:** contiene los datos estáticos de las 20 preguntas.
+**Banco de preguntas:** contiene los datos estáticos de las 8 preguntas.
 
 **PWA:** conserva los recursos estáticos necesarios para ejecutar la aplicación sin conexión.
 
@@ -379,7 +379,7 @@ interface GameState {
 
 **participants:** conserva los nombres e identificadores de ambos participantes.
 
-**questionMetadata:** contiene los identificadores de las 20 preguntas y sus opciones.
+**questionMetadata:** contiene los identificadores de las 8 preguntas y sus opciones.
 
 **answers:** almacena las respuestas personales definitivas.
 
@@ -398,7 +398,7 @@ interface GameState {
 5. Las acciones deberán validarse antes de actualizar el estado.
 6. `pendingOptionId` solamente podrá contener una selección provisional durante las fases de respuesta personal.
 7. Las fases de adivinanza no utilizarán selecciones provisionales.
-8. En las fases con preguntas activas, el índice estará comprendido entre 0 y 19.
+8. En las fases con preguntas activas, el índice estará comprendido entre 0 y 7.
 9. En las fases sin pregunta activa, el índice se mantendrá en cero.
 10. El estado `finished` conservará los datos necesarios para mostrar los resultados hasta que se inicie una nueva partida.
 
@@ -430,7 +430,7 @@ validateQuestionBank(questions)
 
 Esta función recibirá el banco completo y comprobará:
 
-- Existencia de exactamente 20 preguntas.
+- Existencia de exactamente 8 preguntas.
 - Identificadores de preguntas no vacíos y únicos.
 - Existencia de exactamente cuatro opciones por pregunta.
 - Identificadores de opciones no vacíos y únicos globalmente.
@@ -452,7 +452,7 @@ validateQuestionMetadata(metadata)
 
 Esta función comprobará:
 
-- Existencia de exactamente 20 elementos.
+- Existencia de exactamente 8 elementos.
 - Identificadores de preguntas válidos y únicos.
 - Cuatro identificadores de opción por pregunta.
 - Identificadores de opciones no vacíos.
@@ -619,7 +619,7 @@ Solo se permitirá desde `idle`.
 Deberá:
 
 - Recibir nombres normalizados.
-- Recibir exactamente 20 elementos de metadatos.
+- Recibir exactamente 8 elementos de metadatos.
 - Validar todos los identificadores.
 - Inicializar respuestas y adivinanzas vacías.
 - Establecer `answering_A`.
@@ -663,7 +663,7 @@ Si quedan preguntas:
 
 - Incrementará el índice exactamente una posición.
 
-Si se confirma la pregunta número 20:
+Si se confirma la pregunta número 8:
 
 - Durante `answering_A`, pasará a `handoff_to_B`.
 - Durante `answering_B`, pasará a `handoff_to_A`.
@@ -809,7 +809,7 @@ Las puntuaciones se derivarán exclusivamente de `answers` y `guesses`.
 - Cada acierto suma un punto.
 - Cada fallo suma cero puntos.
 - No existen puntos negativos.
-- Máximo de 20 puntos por participante.
+- Máximo de 8 puntos por participante.
 
 ## 7.2. Resultado
 

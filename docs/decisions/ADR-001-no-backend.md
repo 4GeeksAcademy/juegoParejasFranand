@@ -12,7 +12,7 @@ La aplicación consiste en un juego de preguntas para dos participantes que comp
 
 El funcionamiento se basa en:
 
-- Un banco estático de 20 preguntas.
+- Un banco estático de 8 preguntas.
 - Dos participantes.
 - Respuestas personales.
 - Adivinanzas de las respuestas de la pareja.

@@ -28,7 +28,7 @@ Los requisitos aquí definidos deberán respetarse durante el desarrollo, salvo 
 
 ## 1.2. Descripción general
 
-La aplicación permitirá que dos participantes respondan una batería de 20 preguntas sobre sus propias preferencias y, posteriormente, intenten adivinar las respuestas que ha seleccionado la otra persona.
+La aplicación permitirá que dos participantes respondan una batería de 8 preguntas sobre sus propias preferencias y, posteriormente, intenten adivinar las respuestas que ha seleccionado la otra persona.
 
 El juego se desarrollará íntegramente en un único dispositivo móvil, que los participantes se irán intercambiando durante las distintas fases.
 
@@ -59,7 +59,7 @@ La primera versión incluirá:
 
 1. Pantalla de inicio.
 2. Identificación opcional de ambos participantes mediante nombres.
-3. Batería fija de 20 preguntas.
+3. Batería fija de 8 preguntas.
 4. Cuatro opciones de respuesta por pregunta.
 5. Registro de respuestas individuales.
 6. Dos rondas de adivinanzas.
@@ -141,9 +141,9 @@ No existirá autenticación ni separación de perfiles de seguridad. Las pantall
 
 ## 4.1. Número de preguntas
 
-Cada partida tendrá exactamente 20 preguntas.
+Cada partida tendrá exactamente 8 preguntas.
 
-Ambos participantes responderán las mismas 20 preguntas.
+Ambos participantes responderán las mismas 8 preguntas.
 
 ## 4.2. Opciones de respuesta
 
@@ -172,7 +172,7 @@ Los identificadores permitirán comparar las elecciones sin depender del conteni
 
 El banco deberá cumplir las siguientes condiciones:
 
-- Contener exactamente 20 preguntas.
+- Contener exactamente 8 preguntas.
 - No contener identificadores de preguntas duplicados.
 - Contener exactamente cuatro opciones por pregunta.
 - No contener identificadores de opciones duplicados en todo el banco de preguntas.
@@ -207,7 +207,7 @@ Se propone organizar las preguntas en distintas categorías:
 - Personalidad y hábitos.
 - Relaciones y vida en pareja.
 
-La distribución definitiva de las categorías y la redacción de las 20 preguntas se establecerán en una fase específica de diseño del contenido.
+La distribución definitiva de las dimensiones y la redacción de las 8 preguntas se establecerán en una fase específica de diseño del contenido.
 
 ---
 
@@ -231,7 +231,7 @@ Al iniciar la partida:
 
 ## 5.2. Fase 1: participante A responde
 
-A contestará las 20 preguntas sobre sus propias preferencias.
+A contestará las 8 preguntas sobre sus propias preferencias.
 
 El programa registrará las respuestas en memoria.
 
@@ -245,7 +245,7 @@ Durante esta fase:
 - Una vez confirmada, la respuesta quedará bloqueada.
 - No se permitirá retroceder a preguntas anteriores.
 
-Al confirmar la respuesta número 20, finalizará la fase.
+Al confirmar la respuesta número 8, finalizará la fase.
 
 ## 5.3. Fase 2: transición hacia B
 
@@ -259,7 +259,7 @@ B deberá iniciar expresamente su fase mediante una acción en pantalla.
 
 B intentará reproducir las respuestas que A ha seleccionado previamente.
 
-Se mostrarán las mismas 20 preguntas y las mismas cuatro opciones, manteniendo el orden original.
+Se mostrarán las mismas 8 preguntas y las mismas cuatro opciones, manteniendo el orden original.
 
 Por cada pregunta:
 
@@ -284,17 +284,17 @@ En caso de fallo:
 
 La evaluación será inmediata e irreversible.
 
-Al finalizar las 20 adivinanzas, terminará esta fase.
+Al finalizar las 8 adivinanzas, terminará esta fase.
 
 ## 5.5. Fase 4: participante B responde
 
-B responderá las mismas 20 preguntas sobre sus propias preferencias.
+B responderá las mismas 8 preguntas sobre sus propias preferencias.
 
 El comportamiento será idéntico al de la primera fase de respuestas personales.
 
 Las respuestas quedarán almacenadas temporalmente en memoria.
 
-Al terminar las 20 preguntas, se mostrará una pantalla de transición.
+Al terminar las 8 preguntas, se mostrará una pantalla de transición.
 
 ## 5.6. Fase 5: transición hacia A
 
@@ -310,13 +310,13 @@ A intentará reproducir las respuestas que B haya seleccionado previamente.
 
 El comportamiento será idéntico al de la fase de adivinanzas de B.
 
-- 20 preguntas.
+- 8 preguntas.
 - Cuatro opciones.
 - Evaluación inmediata.
 - Una puntuación por cada acierto.
 - Bloqueo de la respuesta después de evaluarla.
 
-Al completar las 20 preguntas, finalizará la partida.
+Al completar las 8 preguntas, finalizará la partida.
 
 ## 5.8. Fase 7: resultados
 
@@ -330,6 +330,19 @@ Se mostrará una pantalla final con:
 - Porcentaje de aciertos de B.
 - Identificación del ganador o empate.
 - Opción para iniciar una nueva partida.
+
+### 5.8.1. Detalle por pregunta
+
+Para cada participante, se mostrará el detalle individual de cada una de las 8 preguntas, indicando:
+
+- El texto completo de la pregunta.
+- Si acertó (✓) o falló (✗) la adivinanza.
+- La opción que seleccionó como adivinanza.
+- La opción correcta que había seleccionado el otro participante (en caso de fallo).
+
+Cada acierto se mostrará con una tarjeta de borde verde. Cada fallo se mostrará con una tarjeta de borde rojo.
+
+El detalle por pregunta se mostrará únicamente al finalizar la partida, como parte de la pantalla de resultados.
 
 La aplicación no deberá presentar una puntuación final antes de completar las dos rondas de adivinanzas.
 
@@ -391,7 +404,7 @@ Se mostrará el progreso de cada fase mediante un indicador visual.
 
 Ejemplo:
 
-Pregunta 7 de 20.
+Pregunta 7 de 8.
 
 El indicador deberá actualizarse correctamente después de cada pregunta.
 
@@ -479,7 +492,7 @@ Cada fallo sumará cero puntos.
 
 No existirán puntos negativos.
 
-Cada participante podrá obtener entre 0 y 20 puntos.
+Cada participante podrá obtener entre 0 y 8 puntos.
 
 ## 7.2. Correspondencia de puntuaciones
 
@@ -498,7 +511,7 @@ La puntuación se calculará como el número de coincidencias entre las respuest
 
 El porcentaje de acierto será:
 
-Porcentaje = (Aciertos / 20) × 100
+Porcentaje = (Aciertos / 8) × 100
 
 ## 7.4. Resultado final
 
@@ -778,7 +791,7 @@ Cada criterio tendrá un identificador permanente para permitir su vinculación 
 
 | ID | Criterio |
 |---|---|
-| AC-009 | La partida contiene exactamente 20 preguntas. |
+| AC-009 | La partida contiene exactamente 8 preguntas. |
 | AC-010 | Cada tarjeta muestra una pregunta y cuatro opciones. |
 | AC-011 | Solo se muestra una pregunta a la vez. |
 | AC-012 | El usuario puede seleccionar una opción. |
@@ -792,7 +805,7 @@ Cada criterio tendrá un identificador permanente para permitir su vinculación 
 
 | ID | Criterio |
 |---|---|
-| AC-018 | B puede comenzar a adivinar únicamente después de que A responda las 20 preguntas. |
+| AC-018 | B puede comenzar a adivinar únicamente después de que A responda las 8 preguntas. |
 | AC-019 | El sistema compara cada adivinanza con la respuesta almacenada de su pareja. |
 | AC-020 | Una respuesta coincidente suma exactamente un punto. |
 | AC-021 | Una respuesta incorrecta no suma puntos. |
@@ -802,7 +815,7 @@ Cada criterio tendrá un identificador permanente para permitir su vinculación 
 | AC-025 | Las opciones quedan bloqueadas después de evaluar. |
 | AC-026 | No se puede puntuar dos veces una misma pregunta. |
 | AC-027 | No se puede avanzar sin adivinar la pregunta actual. |
-| AC-028 | A puede comenzar a adivinar únicamente después de que B haya contestado las 20 preguntas. |
+| AC-028 | A puede comenzar a adivinar únicamente después de que B haya contestado las 8 preguntas. |
 
 ## 14.4. Transiciones
 
@@ -853,7 +866,7 @@ Cada criterio tendrá un identificador permanente para permitir su vinculación 
 | AC-056 | Los textos largos no rompen el diseño. |
 | AC-057 | Los estados de acierto y error no dependen exclusivamente del color. |
 | AC-058 | Los controles principales pueden utilizarse mediante teclado. |
-| AC-059 | El orden de las 20 preguntas y de sus cuatro opciones se mantiene idéntico durante las cuatro fases de preguntas y adivinanzas. |
+| AC-059 | El orden de las 8 preguntas y de sus cuatro opciones se mantiene idéntico durante las cuatro fases de preguntas y adivinanzas. |
 | AC-060 | La aplicación no permite iniciar una partida si el banco de preguntas no supera todas las validaciones estructurales. |
 
 ---
@@ -891,7 +904,7 @@ Además, se probarán estados internos imposibles de alcanzar mediante la interf
 
 Se considerará que el MVP está terminado cuando se cumplan conjuntamente estas condiciones:
 
-1. Las 20 preguntas funcionan correctamente.
+1. Las 8 preguntas funcionan correctamente.
 2. Ambos participantes pueden completar todas las fases.
 3. Las respuestas se almacenan correctamente en memoria.
 4. Las adivinanzas se evalúan automáticamente.

@@ -59,34 +59,34 @@ function splitOptions(
   return map as AnswerMap;
 }
 
-// ─── Escenario principal: 15/12 ────────────────────────────────────────────
+// ─── Escenario principal: 6/5 ──────────────────────────────────────────────
 
 /**
  * A: siempre opción 0
  * B: siempre opción 1
- * A adivina: 15 primeras opción 1, 5 últimas opción 2  → 15 aciertos
- * B adivina: 12 primeras opción 0, 8 últimas opción 3  → 12 aciertos
+ * A adivina: 6 primeras opción 1, 2 últimas opción 2  → 6 aciertos
+ * B adivina: 5 primeras opción 0, 3 últimas opción 3  → 5 aciertos
  */
-const scenario15_12: GameScenario = {
-  name: "A 15, B 12",
+const scenario6_5: GameScenario = {
+  name: "A 6, B 5",
   answersA: allSameOption(0),
   answersB: allSameOption(1),
-  guessesA: splitOptions(15, 1, 2),
-  guessesB: splitOptions(12, 0, 3),
-  expectedScoreA: 15,
-  expectedScoreB: 12,
+  guessesA: splitOptions(6, 1, 2),
+  guessesB: splitOptions(5, 0, 3),
+  expectedScoreA: 6,
+  expectedScoreB: 5,
 };
 
-// ─── Escenario: ambos 20/20 ────────────────────────────────────────────────
+// ─── Escenario: ambos 8/8 ──────────────────────────────────────────────────
 
-const scenarioBoth20: GameScenario = {
-  name: "Ambos 20",
+const scenarioBoth8: GameScenario = {
+  name: "Ambos 8",
   answersA: allSameOption(0),
   answersB: allSameOption(0),
   guessesA: allSameOption(0),
   guessesB: allSameOption(0),
-  expectedScoreA: 20,
-  expectedScoreB: 20,
+  expectedScoreA: 8,
+  expectedScoreB: 8,
 };
 
 // ─── Escenario: ambos 0/0 ──────────────────────────────────────────────────
@@ -101,47 +101,47 @@ const scenarioBoth0: GameScenario = {
   expectedScoreB: 0,
 };
 
-// ─── Escenario: solo A gana (15 vs 10) ────────────────────────────────────
+// ─── Escenario: solo A gana (6 vs 4) ──────────────────────────────────────
 
 const scenarioAWins: GameScenario = {
-  name: "Gana A (15 vs 10)",
+  name: "Gana A (6 vs 4)",
   answersA: allSameOption(0),
   answersB: allSameOption(1),
-  guessesA: splitOptions(15, 1, 2),
-  guessesB: splitOptions(10, 0, 3),
-  expectedScoreA: 15,
-  expectedScoreB: 10,
+  guessesA: splitOptions(6, 1, 2),
+  guessesB: splitOptions(4, 0, 3),
+  expectedScoreA: 6,
+  expectedScoreB: 4,
 };
 
-// ─── Escenario: solo B gana (9 vs 17) ─────────────────────────────────────
+// ─── Escenario: solo B gana (3 vs 7) ──────────────────────────────────────
 
 const scenarioBWins: GameScenario = {
-  name: "Gana B (9 vs 17)",
+  name: "Gana B (3 vs 7)",
   answersA: allSameOption(0),
   answersB: allSameOption(1),
-  guessesA: splitOptions(9, 1, 2),
-  guessesB: splitOptions(17, 0, 3),
-  expectedScoreA: 9,
-  expectedScoreB: 17,
+  guessesA: splitOptions(3, 1, 2),
+  guessesB: splitOptions(7, 0, 3),
+  expectedScoreA: 3,
+  expectedScoreB: 7,
 };
 
-// ─── Escenario: empate (10 vs 10) ─────────────────────────────────────────
+// ─── Escenario: empate (4 vs 4) ─────────────────────────────────────────
 
 const scenarioDraw: GameScenario = {
-  name: "Empate (10 vs 10)",
+  name: "Empate (4 vs 4)",
   answersA: allSameOption(0),
   answersB: allSameOption(1),
-  guessesA: splitOptions(10, 1, 2),
-  guessesB: splitOptions(10, 0, 3),
-  expectedScoreA: 10,
-  expectedScoreB: 10,
+  guessesA: splitOptions(4, 1, 2),
+  guessesB: splitOptions(4, 0, 3),
+  expectedScoreA: 4,
+  expectedScoreB: 4,
 };
 
 // ─── Catálogo exportado ────────────────────────────────────────────────────
 
 export const scenarios: readonly GameScenario[] = [
-  scenario15_12,
-  scenarioBoth20,
+  scenario6_5,
+  scenarioBoth8,
   scenarioBoth0,
   scenarioAWins,
   scenarioBWins,

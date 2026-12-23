@@ -44,14 +44,14 @@ function buildState(
 
 describe("calculateScores", () => {
   // UNIT-030 a UNIT-035: se prueban desde los escenarios
-  it("UNIT-030: Cálculo de aciertos en escenario principal A15-B12", () => {
+  it("UNIT-030: Cálculo de aciertos en escenario principal A6-B5", () => {
     const s = scenarios[0]!;
     const scores = calculateScores(buildState(s.answersA, s.answersB, s.guessesA, s.guessesB));
     expect(scores.scoreA).toBe(s.expectedScoreA);
     expect(scores.scoreB).toBe(s.expectedScoreB);
   });
 
-  it("UNIT-031: Cálculo de aciertos con ambos 20", () => {
+  it("UNIT-031: Cálculo de aciertos con ambos 8", () => {
     const s = scenarios[1]!;
     const scores = calculateScores(buildState(s.answersA, s.answersB, s.guessesA, s.guessesB));
     expect(scores.scoreA).toBe(s.expectedScoreA);
@@ -65,21 +65,21 @@ describe("calculateScores", () => {
     expect(scores.scoreB).toBe(s.expectedScoreB);
   });
 
-  it("UNIT-033: Cálculo de aciertos cuando gana A (15 vs 10)", () => {
+  it("UNIT-033: Cálculo de aciertos cuando gana A (6 vs 4)", () => {
     const s = scenarios[3]!;
     const scores = calculateScores(buildState(s.answersA, s.answersB, s.guessesA, s.guessesB));
     expect(scores.scoreA).toBe(s.expectedScoreA);
     expect(scores.scoreB).toBe(s.expectedScoreB);
   });
 
-  it("UNIT-034: Cálculo de aciertos cuando gana B (9 vs 17)", () => {
+  it("UNIT-034: Cálculo de aciertos cuando gana B (3 vs 7)", () => {
     const s = scenarios[4]!;
     const scores = calculateScores(buildState(s.answersA, s.answersB, s.guessesA, s.guessesB));
     expect(scores.scoreA).toBe(s.expectedScoreA);
     expect(scores.scoreB).toBe(s.expectedScoreB);
   });
 
-  it("UNIT-035: Cálculo de aciertos en empate (10 vs 10)", () => {
+  it("UNIT-035: Cálculo de aciertos en empate (4 vs 4)", () => {
     const s = scenarios[5]!;
     const scores = calculateScores(buildState(s.answersA, s.answersB, s.guessesA, s.guessesB));
     expect(scores.scoreA).toBe(s.expectedScoreA);
@@ -154,16 +154,16 @@ describe("calculateGameResult", () => {
 });
 
 describe("calculatePercentage", () => {
-  it("UNIT-041: Porcentaje correcto para 15 de 20", () => {
-    expect(calculatePercentage(15, 20)).toBe(75);
+  it("UNIT-041: Porcentaje correcto para 6 de 8", () => {
+    expect(calculatePercentage(6, 8)).toBe(75);
   });
 
-  it("UNIT-042: Porcentaje correcto para 0 de 20", () => {
-    expect(calculatePercentage(0, 20)).toBe(0);
+  it("UNIT-042: Porcentaje correcto para 0 de 8", () => {
+    expect(calculatePercentage(0, 8)).toBe(0);
   });
 
-  it("UNIT-043: Porcentaje correcto para 20 de 20", () => {
-    expect(calculatePercentage(20, 20)).toBe(100);
+  it("UNIT-043: Porcentaje correcto para 8 de 8", () => {
+    expect(calculatePercentage(8, 8)).toBe(100);
   });
 
   it("UNIT-044: Redondeo correcto para 1 de 3 (33%)", () => {
@@ -176,7 +176,7 @@ describe("calculatePercentage", () => {
 });
 
 describe("hasCompletedGuesses / hasCompletedAnswers", () => {
-  it("Devuelve true cuando hay 20 adivinanzas registradas", () => {
+  it("Devuelve true cuando hay 8 adivinanzas registradas", () => {
     const guesses: AnswerMap = {};
     for (let i = 0; i < TOTAL_QUESTIONS; i++) {
       guesses[testMetadata[i]!.id] = testMetadata[i]!.optionIds[0]!;
@@ -184,7 +184,7 @@ describe("hasCompletedGuesses / hasCompletedAnswers", () => {
     expect(hasCompletedGuesses(guesses, TOTAL_QUESTIONS)).toBe(true);
   });
 
-  it("Devuelve false cuando hay 19 adivinanzas registradas", () => {
+  it("Devuelve false cuando hay 7 adivinanzas registradas", () => {
     const guesses: AnswerMap = {};
     for (let i = 0; i < TOTAL_QUESTIONS - 1; i++) {
       guesses[testMetadata[i]!.id] = testMetadata[i]!.optionIds[0]!;
@@ -192,7 +192,7 @@ describe("hasCompletedGuesses / hasCompletedAnswers", () => {
     expect(hasCompletedGuesses(guesses, TOTAL_QUESTIONS)).toBe(false);
   });
 
-  it("Devuelve true cuando hay 20 respuestas registradas", () => {
+  it("Devuelve true cuando hay 8 respuestas registradas", () => {
     const answers: AnswerMap = {};
     for (let i = 0; i < TOTAL_QUESTIONS; i++) {
       answers[testMetadata[i]!.id] = testMetadata[i]!.optionIds[0]!;

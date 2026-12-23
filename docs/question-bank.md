@@ -2,15 +2,15 @@
 # Question-Bank.md
 
 **Proyecto:** JuegoParejasFranand  
-**Versión:** 0.1  
+**Versión:** 1.0  
 **Fecha:** 22/12/2026  
 **Estado:** Aprobado editorialmente.
 
 ## 1. Objetivo
 
-Definir el banco inicial de 20 preguntas que utilizará Couple Quiz.
+Definir el banco inicial de **8 preguntas** que utilizará Couple Quiz.
 
-Las preguntas estarán organizadas en cinco categorías temáticas con cuatro preguntas por categoría.
+Las preguntas estarán organizadas en **cuatro dimensiones** con dos preguntas por dimensión.
 
 Cada pregunta dispondrá de cuatro opciones de respuesta.
 
@@ -26,78 +26,124 @@ Cuando varias opciones puedan representar al participante, deberá seleccionar a
 
 Las cuatro opciones tendrán el mismo valor en el sistema de puntuación.
 
-## 3. Categoría 1: Gustos y ocio
+## 3. Dimensión 1: Necesidades emocionales y afectivas
 
-### Q01. Plan en un día libre
+### Q01. Apoyo en problemas
 
 **Pregunta:**
 
-En un día libre sin compromisos, ¿qué plan elegiría con más gusto?
+Cuando estoy atravesando un problema que me preocupa especialmente, ¿qué tipo de apoyo necesito principalmente de mi pareja?
 
 | ID | Opción |
 |---|---|
-| q01_a | Quedarme en casa descansando. |
-| q01_b | Salir a pasear y conocer algún sitio nuevo. |
-| q01_c | Hacer una actividad física o al aire libre. |
-| q01_d | Quedar con amigos o familiares. |
+| q01_a | Que me escuche sin juzgarme ni intentar darme soluciones inmediatamente. |
+| q01_b | Que me ayude a analizar el problema y encontrar posibles soluciones. |
+| q01_c | Que me ayude a desconectar y me proporcione momentos agradables para despejarme. |
+| q01_d | Que respete mi espacio y me permita gestionar la situación por mi cuenta, sin dejar de mostrar interés. |
 
-### Q02. Películas y series
+### Q02. Lenguaje del amor
 
 **Pregunta:**
 
-Para una noche de película o serie, ¿qué género elegiría primero?
+¿Qué gesto de mi pareja me hace sentir más querido/a y valorado/a?
 
 | ID | Opción |
 |---|---|
-| q02_a | Comedia. |
-| q02_b | Suspense, misterio o crimen. |
-| q02_c | Drama o romance. |
-| q02_d | Ciencia ficción o fantasía. |
+| q02_a | Que me exprese verbalmente su cariño y reconozca lo que hago. |
+| q02_b | Que dedique tiempo de calidad a estar conmigo, prestándome atención. |
+| q02_c | Que tenga muestras espontáneas de afecto físico, como abrazos, besos o caricias. |
+| q02_d | Que tenga detalles prácticos y se implique en las responsabilidades de nuestra vida cotidiana. |
 
-### Q03. Plan cultural
+## 4. Dimensión 2: Comunicación y gestión de conflictos
+
+### Q03. Abordar desacuerdos
 
 **Pregunta:**
 
-Si pudiera elegir un plan cultural, ¿cuál me atraería más?
+Cuando tengo un desacuerdo con mi pareja, ¿qué necesito principalmente para poder abordar la situación de manera constructiva?
 
 | ID | Opción |
 |---|---|
-| q03_a | Asistir a un concierto o espectáculo de música en directo. |
-| q03_b | Ir al teatro o a un espectáculo de humor. |
-| q03_c | Visitar un museo o una exposición. |
-| q03_d | Asistir a un festival o evento cultural. |
+| q03_a | Hablar del problema cuanto antes, evitando que se acumule o se haga más grande. |
+| q03_b | Disponer de un tiempo para tranquilizarme y poder hablar sin dejarme llevar por las emociones. |
+| q03_c | Analizar los hechos y centrarnos en el problema concreto, evitando desviarnos hacia otros asuntos. |
+| q03_d | Poder expresar cómo me siento y comprobar que mi pareja comprende mi postura antes de buscar soluciones. |
 
-### Q04. Aficiones
+### Q04. Reparación tras conflicto
 
 **Pregunta:**
 
-¿Qué afición me gustaría dedicarme a practicar con más frecuencia?
+Después de una discusión o de una situación en la que mi pareja me ha hecho daño, ¿qué me demuestra principalmente que existe una voluntad real de solucionar el problema?
 
 | ID | Opción |
 |---|---|
-| q04_a | Leer o escribir. |
-| q04_b | Practicar deporte o entrenar. |
-| q04_c | Cocinar o realizar actividades creativas y manuales. |
-| q04_d | Jugar a videojuegos o juegos de mesa. |
+| q04_a | Que reconozca lo sucedido y se disculpe sinceramente, sin buscar excusas. |
+| q04_b | Que modifique el comportamiento que ha provocado el problema. |
+| q04_c | Que lleguemos a un acuerdo concreto sobre cómo evitar que vuelva a ocurrir. |
+| q04_d | Que, después de hablarlo, recupere conmigo la cercanía y las muestras de cariño. |
 
-## 4. Categoría 2: Viajes y experiencias
+## 5. Dimensión 3: Personalidad y preferencias personales
 
-### Q05. Destino ideal
+### Q05. Recuperación de energía
 
 **Pregunta:**
 
-Si pudiera elegir el destino para una escapada de varios días, ¿cuál preferiría?
+Después de una semana especialmente exigente, ¿qué tipo de actividad me ayuda más a recuperar energía y bienestar?
 
 | ID | Opción |
 |---|---|
-| q05_a | Un destino de costa. |
-| q05_b | Un destino de montaña. |
-| q05_c | Una gran ciudad. |
-| q05_d | Un pueblo o entorno rural. |
+| q05_a | Disfrutar de la tranquilidad en casa y tener tiempo para mí. |
+| q05_b | Compartir tiempo con amigos, familiares o personas cercanas. |
+| q05_c | Salir, practicar deporte, pasear o realizar actividades al aire libre. |
+| q05_d | Dedicar tiempo a una afición personal, aprender algo o realizar una actividad creativa. |
 
-### Q06. Ritmo de las vacaciones
+### Q06. Toma de decisiones
 
 **Pregunta:**
+
+Cuando tengo que tomar una decisión importante y existe cierta incertidumbre, ¿cómo suelo actuar?
+
+| ID | Opción |
+|---|---|
+| q06_a | Investigo, analizo las alternativas y comparo sus posibles consecuencias antes de decidir. |
+| q06_b | Me guío principalmente por mi intuición y por lo que siento en ese momento. |
+| q06_c | Busco opiniones de personas de confianza para contrastar mi propio criterio. |
+| q06_d | Tomo una decisión razonable y prefiero aprender de los resultados, rectificando cuando sea necesario. |
+
+## 6. Dimensión 4: Valores y expectativas de pareja
+
+### Q07. Proyecto de vida
+
+**Pregunta:**
+
+Cuando pienso en cómo me gustaría que fuera mi vida dentro de los próximos cinco o diez años, ¿qué aspecto tiene mayor importancia para mí?
+
+| ID | Opción |
+|---|---|
+| q07_a | Disfrutar de estabilidad económica, seguridad y tranquilidad. |
+| q07_b | Tener libertad, independencia y capacidad para decidir cómo quiero vivir. |
+| q07_c | Seguir creciendo personalmente, aprender, viajar y vivir nuevas experiencias. |
+| q07_d | Construir un proyecto de vida compartido, con vínculos afectivos sólidos y objetivos comunes. |
+
+### Q08. Gestión de diferencias
+
+**Pregunta:**
+
+Cuando mi pareja y yo tenemos intereses o prioridades diferentes, ¿qué considero más importante preservar en nuestra relación?
+
+| ID | Opción |
+|---|---|
+| q08_a | La equidad: que ambos cedamos, negociemos y compartamos los esfuerzos y responsabilidades. |
+| q08_b | La autonomía: que cada uno pueda mantener sus propios objetivos, espacios e intereses. |
+| q08_c | El compromiso: que las decisiones importantes tengan en cuenta nuestro proyecto de vida compartido. |
+| q08_d | La honestidad: que podamos expresar nuestras diferencias con transparencia, incluso cuando resulte incómodo. |
+
+## 7. Historial de versiones
+
+| Versión | Fecha | Cambios |
+|---|---|---|
+| 0.1 | 22/12/2026 | Banco original de 20 preguntas en 5 categorías. |
+| 1.0 | 22/12/2026 | Banco rediseñado: 8 preguntas en 4 dimensiones (2 por dimensión). Nuevos textos. |
 
 ¿Qué ritmo prefiero mantener durante unas vacaciones?
 
@@ -302,8 +348,8 @@ Para celebrar una fecha especial en pareja, ¿qué plan me haría más ilusión?
 
 El banco deberá cumplir las siguientes condiciones:
 
-1. Contendrá exactamente 20 preguntas.
-2. Tendrá cinco categorías con cuatro preguntas cada una.
+1. Contendrá exactamente 8 preguntas.
+2. Tendrá cuatro dimensiones con dos preguntas cada una.
 3. Cada pregunta tendrá cuatro opciones.
 4. Los identificadores de preguntas serán únicos.
 5. Los identificadores de opciones serán únicos globalmente.
@@ -337,7 +383,7 @@ El banco inicial será estático.
 
 Cualquier modificación posterior deberá:
 
-- Mantener 20 preguntas.
+- Mantener 8 preguntas.
 - Mantener cuatro opciones por pregunta.
 - Mantener identificadores estables cuando no cambie el significado de una pregunta.
 - Actualizar los casos de validación si cambia la estructura.
@@ -349,8 +395,8 @@ Las modificaciones del contenido no deberán exigir cambios en las reglas genera
 
 ## 11. Estado del documento
 
-**Versión:** 0.1  
-**Estado:** Propuesta inicial pendiente de aprobación.
+**Versión:** 1.0  
+**Estado:** Aprobado editorialmente.
 
 Este documento constituye la propuesta del primer banco de preguntas de Couple Quiz.
 

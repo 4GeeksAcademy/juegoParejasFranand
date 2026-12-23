@@ -7,6 +7,9 @@ import {
   type ScoreResult,
   type GameResult,
   type GameOutcome,
+  type QuestionDetail,
+  type GuessDetail,
+  type Question,
   TOTAL_QUESTIONS,
 } from "./model";
 
@@ -47,9 +50,13 @@ export function calculateScores(state: GameState): ScoreResult {
 }
 
 /**
- * Determina el resultado completo de la partida, incluyendo ganador.
+ * Determina el resultado completo de la partida, incluyendo ganador
+ * y el detalle pregunta por pregunta.
  */
-export function calculateGameResult(state: GameState): GameResult | null {
+export function calculateGameResult(
+  state: GameState,
+  questions?: readonly Question[]
+): GameResult | null {
   // Solo se puede calcular el resultado cuando la partida ha terminado
   if (state.phase !== "finished") {
     return null;
@@ -66,12 +73,55 @@ export function calculateGameResult(state: GameState): GameResult | null {
     outcome = "draw";
   }
 
+  let details: QuestionDetail = { A: [], B: [] };
+  if (questions) {
+    details = {
+      A: calculateGuessDetails(state.answers.B, state.guesses.A, questions),
+      B: calculateGuessDetails(state.answers.A, state.guesses.B, questions),
+    };
+  }
+
   return {
     scoreA,
     scoreB,
     totalQuestions,
     outcome,
+    details,
   };
+}
+
+/**
+ * Construye el detalle pregunta por pregunta de los aciertos/fallos
+ * de un participante al adivinar a su pareja.
+ */
+function calculateGuessDetails(
+  correctAnswers: Readonly<Record<string, string>>,
+  guesses: Readonly<Record<string, string>>,
+  questions: readonly Question[]
+): readonly GuessDetail[] {
+  const details: GuessDetail[] = [];
+
+  for (const question of questions) {
+    const guessedOptionId = guesses[question.id];
+    const correctOptionId = correctAnswers[question.id];
+
+    if (guessedOptionId === undefined || correctOptionId === undefined) {
+      continue;
+    }
+
+    const guessedOption = question.options.find((o) => o.id === guessedOptionId);
+    const correctOption = question.options.find((o) => o.id === correctOptionId);
+
+    details.push({
+      questionId: question.id,
+      questionText: question.text,
+      correctOptionText: correctOption?.text ?? "(opción desconocida)",
+      guessedOptionText: guessedOption?.text ?? "(opción desconocida)",
+      isCorrect: guessedOptionId === correctOptionId,
+    });
+  }
+
+  return details;
 }
 
 /**

@@ -230,7 +230,7 @@ export class GameController {
 
     // Si la partida terminó, calcular resultado
     if (state.phase === "finished") {
-      this.gameResult = calculateGameResult(state);
+      this.gameResult = calculateGameResult(state, questions);
     }
 
     return null;

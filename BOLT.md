@@ -15,7 +15,7 @@
 | `docs/architecture.md` | 0.2 | Modelo de datos, módulos, transiciones, contratos |
 | `docs/test-plan.md` | 0.4 | 117 pruebas planificadas (UNIT, INT, UI, E2E, OFF, SEC, RES) |
 | `docs/traceability-matrix.md` | 0.3 | Trazabilidad AC/NEG → pruebas |
-| `docs/question-bank.md` | 0.1 | 20 preguntas, 5 categorías |
+| `docs/question-bank.md` | 1.0 | 8 preguntas, 4 dimensiones |
 | `docs/discovery-approval.md` | 0.6 | Acta de aprobación; Discovery cerrado |
 | `docs/decisions/` | — | 3 ADR aceptados |
 | `AGENTS.md` | — | Reglas arquitectónicas y de calidad |

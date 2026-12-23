@@ -107,18 +107,32 @@ export interface ScoreResult {
 
 export type GameOutcome = "A" | "B" | "draw";
 
+export interface GuessDetail {
+  readonly questionId: string;
+  readonly questionText: string;
+  readonly correctOptionText: string;
+  readonly guessedOptionText: string;
+  readonly isCorrect: boolean;
+}
+
+export interface QuestionDetail {
+  readonly A: readonly GuessDetail[];
+  readonly B: readonly GuessDetail[];
+}
+
 export interface GameResult {
   readonly scoreA: number;
   readonly scoreB: number;
   readonly totalQuestions: number;
   readonly outcome: GameOutcome;
+  readonly details: QuestionDetail;
 }
 
 // ─── Constantes ─────────────────────────────────────────────────────────────
 
-export const MAX_QUESTIONS = 20;
+export const MAX_QUESTIONS = 8;
 export const OPTIONS_PER_QUESTION = 4;
 export const MAX_NAME_LENGTH = 24;
 export const DEFAULT_NAME_A = "Persona A";
 export const DEFAULT_NAME_B = "Persona B";
-export const TOTAL_QUESTIONS = 20;
+export const TOTAL_QUESTIONS = 8;

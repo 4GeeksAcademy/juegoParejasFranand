@@ -18,12 +18,12 @@ test.describe("Partida completa", () => {
 
     // Verificar que comienza la fase de A
     await expect(page.getByText(/Turno de Alice/i)).toBeVisible();
-    await expect(page.getByText(/Pregunta 1 de 20/i)).toBeVisible();
+    await expect(page.getByText(/Pregunta 1 de 8/i)).toBeVisible();
 
-    // A responde 20 preguntas
-    for (let i = 1; i <= 20; i++) {
+    // A responde 8 preguntas
+    for (let i = 1; i <= 8; i++) {
       // Verificar progreso
-      await expect(page.getByText(`Pregunta ${i} de 20`)).toBeVisible();
+      await expect(page.getByText(`Pregunta ${i} de 8`)).toBeVisible();
 
       // Seleccionar primera opción de la pregunta actual
       const options = page.locator('[role="radiogroup"] button');
@@ -38,10 +38,10 @@ test.describe("Partida completa", () => {
     await expect(page.getByText(/Alice.*ha terminado/i)).toBeVisible();
     await page.click('button:has-text("Bob, pulsa aquí")');
 
-    // B adivina 20 respuestas de A
+    // B adivina 8 respuestas de A
     await expect(page.getByText(/Bob adivina/i)).toBeVisible();
-    for (let i = 1; i <= 20; i++) {
-      await expect(page.getByText(`Pregunta ${i} de 20`)).toBeVisible();
+    for (let i = 1; i <= 8; i++) {
+      await expect(page.getByText(`Pregunta ${i} de 8`)).toBeVisible();
 
       const options = page.locator('[role="radiogroup"] button');
       await options.first().click();
@@ -50,10 +50,10 @@ test.describe("Partida completa", () => {
       await page.click('button:has-text("Confirmar adivinanza")');
     }
 
-    // B responde 20 preguntas
+    // B responde 8 preguntas
     await expect(page.getByText(/Turno de Bob/i)).toBeVisible();
-    for (let i = 1; i <= 20; i++) {
-      await expect(page.getByText(`Pregunta ${i} de 20`)).toBeVisible();
+    for (let i = 1; i <= 8; i++) {
+      await expect(page.getByText(`Pregunta ${i} de 8`)).toBeVisible();
 
       const options = page.locator('[role="radiogroup"] button');
       await options.first().click();
@@ -65,10 +65,10 @@ test.describe("Partida completa", () => {
     await expect(page.getByText(/Pasar el dispositivo/i)).toBeVisible();
     await page.click('button:has-text("Alice, pulsa aquí")');
 
-    // A adivina 20 respuestas de B
+    // A adivina 8 respuestas de B
     await expect(page.getByText(/Alice adivina/i)).toBeVisible();
-    for (let i = 1; i <= 20; i++) {
-      await expect(page.getByText(`Pregunta ${i} de 20`)).toBeVisible();
+    for (let i = 1; i <= 8; i++) {
+      await expect(page.getByText(`Pregunta ${i} de 8`)).toBeVisible();
 
       const options = page.locator('[role="radiogroup"] button');
       await options.first().click();
@@ -76,10 +76,10 @@ test.describe("Partida completa", () => {
       await page.click('button:has-text("Confirmar adivinanza")');
     }
 
-    // Verificar pantalla de resultados (empate porque ambos acertaron 20/20)
+    // Verificar pantalla de resultados (empate porque ambos acertaron 8/8)
     await expect(page.getByText(/Partida terminada/i)).toBeVisible();
     await expect(page.getByText(/Empate/i)).toBeVisible();
-    await expect(page.getByText(/20\/20/).first()).toBeVisible();
+    await expect(page.getByText(/8\/8/).first()).toBeVisible();
     await expect(page.getByText(/100%/).first()).toBeVisible();
 
     // Opción de reinicio
