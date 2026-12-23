@@ -190,17 +190,18 @@ describe("MAKE_GUESS", () => {
     expect(result.guesses.B[testMetadata[0]!.id]).toBe(testMetadata[0]!.optionIds[0]);
   });
 
-  it("UNIT-022: Intentar registrar dos veces una adivinanza para la misma pregunta es rechazado", () => {
+  it("UNIT-022: Registrar una adivinanza dos veces sobrescribe la anterior", () => {
     const guessedState = prepareGuessingPhase("guessing_A_by_B");
     const { state: s1 } = gameReducer(guessedState, {
       type: "MAKE_GUESS",
       optionId: testMetadata[0]!.optionIds[0]!,
     });
-    const { error } = gameReducer(s1, {
+    const { state: s2, error } = gameReducer(s1, {
       type: "MAKE_GUESS",
       optionId: testMetadata[0]!.optionIds[1]!,
     });
-    expect(error).not.toBeNull();
+    expect(error).toBeNull();
+    expect(s2.guesses.B[testMetadata[0]!.id]).toBe(testMetadata[0]!.optionIds[1]);
   });
 
   it("UNIT-023: Tras la última adivinanza de B y NEXT_AFTER_GUESS pasa a answering_B", () => {

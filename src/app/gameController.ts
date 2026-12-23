@@ -203,6 +203,44 @@ export class GameController {
     return this.dispatch({ type: "NEXT_AFTER_GUESS" });
   }
 
+  goToQuestion(index: number): string | null {
+    return this.dispatch({ type: "GO_TO_QUESTION", index });
+  }
+
+  canGoBack(): boolean {
+    return this.gameState.currentQuestionIndex > 0;
+  }
+
+  canGoForward(): boolean {
+    const idx = this.gameState.currentQuestionIndex;
+    if (this.isAnsweringPhase()) {
+      return idx < TOTAL_QUESTIONS - 1;
+    }
+    if (this.isGuessingPhase()) {
+      const participant = this.getActiveParticipantId();
+      const guessingParticipant = participant === "A" ? "B" : "A";
+      const questionId = this.gameState.questionMetadata[idx]?.id;
+      // Can go forward if already guessed this question
+      return idx < TOTAL_QUESTIONS - 1 && !!questionId && this.gameState.guesses[guessingParticipant][questionId] !== undefined;
+    }
+    return false;
+  }
+
+  hasCurrentQuestionAnswer(): boolean {
+    const idx = this.gameState.currentQuestionIndex;
+    const meta = this.gameState.questionMetadata[idx];
+    if (!meta) return false;
+    if (this.isAnsweringPhase()) {
+      return this.gameState.answers[this.getActiveParticipantId()][meta.id] !== undefined;
+    }
+    if (this.isGuessingPhase()) {
+      const participant = this.getActiveParticipantId();
+      const guessingParticipant = participant === "A" ? "B" : "A";
+      return this.gameState.guesses[guessingParticipant][meta.id] !== undefined;
+    }
+    return false;
+  }
+
   handoff(): string | null {
     return this.dispatch({ type: "HANDOFF" });
   }

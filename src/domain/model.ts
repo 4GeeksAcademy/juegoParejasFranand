@@ -80,6 +80,7 @@ export type GameAction =
   | { readonly type: "CONFIRM_ANSWER" }
   | { readonly type: "MAKE_GUESS"; readonly optionId: string }
   | { readonly type: "NEXT_AFTER_GUESS" }
+  | { readonly type: "GO_TO_QUESTION"; readonly index: number }
   | { readonly type: "HANDOFF" }
   | { readonly type: "RESTART" };
 

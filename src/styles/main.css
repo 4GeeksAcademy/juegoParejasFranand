@@ -1,1 +1,99 @@
 @import "tailwindcss";
+
+/* ─── Tipografía global ───────────────────────────────────────────────── */
+body {
+  font-family: "Nunito", system-ui, -apple-system, sans-serif;
+}
+
+.font-serif-title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 800;
+}
+
+/* ─── Fondo general ───────────────────────────────────────────────────── */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.6);
+  z-index: 0;
+}
+
+#app {
+  position: relative;
+  z-index: 1;
+}
+
+/* ─── Victoría: Cupido animado ───────────────────────────────────────── */
+@keyframes cupid-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes victory-heart-fly {
+  0%   { left: 18%; top: 55%; opacity: 0; transform: scale(0.3) rotate(0deg); }
+  10%  { opacity: 1; }
+  35%  { left: 48%; top: 28%; transform: scale(1.1) rotate(-15deg); }
+  58%  { left: 72%; top: 48%; transform: scale(1.2) rotate(5deg); }
+  68%  { left: 78%; top: 52%; transform: scale(1.6); opacity: 1; }
+  73%, 100% { left: 78%; top: 52%; opacity: 0; transform: scale(0); }
+}
+
+@keyframes victory-burst {
+  0%, 68% { opacity: 0; transform: scale(0); }
+  72% { opacity: 1; transform: scale(1.2); }
+  100% { opacity: 0; transform: scale(0.2); }
+}
+
+@keyframes victory-bg-heart {
+  0%   { transform: translateY(0) scale(0); opacity: 0; }
+  15%  { opacity: 0.7; }
+  100% { transform: translateY(-120px) scale(1.2); opacity: 0; }
+}
+
+@keyframes winner-glow {
+  0%, 100% { text-shadow: 0 0 0 rgba(5, 150, 105, 0); }
+  50%     { text-shadow: 0 0 14px rgba(5, 150, 105, 0.35); }
+}
+
+.victory-container {
+  position: relative;
+  width: 100%;
+  max-width: 24rem;
+  height: 130px;
+  margin: 0.5rem auto 1rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.victory-cupid {
+  position: absolute;
+  left: 2%;
+  top: 18%;
+  animation: cupid-bob 2.8s ease-in-out infinite;
+}
+
+.victory-container > .shot {
+  position: absolute;
+  font-size: 1rem;
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.victory-container > .shot.heart-fly {
+  animation: victory-heart-fly 3.2s ease-in-out infinite;
+}
+
+.victory-container > .shot.burst {
+  animation: victory-burst 3.2s ease-in-out infinite;
+}
+
+.victory-container > .shot.bg-h {
+  animation: victory-bg-heart 4s ease-out infinite;
+}
+
+.animate-winner-glow {
+  animation: winner-glow 2s ease-in-out infinite;
+}

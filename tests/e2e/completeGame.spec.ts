@@ -8,7 +8,7 @@ test.describe("Partida completa", () => {
     await page.goto("/");
 
     // Verificar pantalla de inicio
-    await expect(page.getByRole("heading", { name: /Couple Quiz/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /cuánto conoces/i })).toBeVisible();
     await expect(page.getByRole("button", { name: /Comenzar/i })).toBeVisible();
 
     // Introducir nombres

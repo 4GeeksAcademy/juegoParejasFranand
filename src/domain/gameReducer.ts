@@ -161,15 +161,24 @@ export function gameReducer(state: GameState, action: GameAction): ReducerResult
       const questionId = currentMeta.id;
       const newAnswers = { ...state.answers };
 
-      // Prevenir modificación de respuesta ya confirmada
-      if (newAnswers[participant][questionId] !== undefined) {
-        return { state, error: "La respuesta ya ha sido confirmada y no se puede modificar." };
-      }
+      // Permitir re-respuesta: sobrescribir sin avanzar
+      const isReAnswer = newAnswers[participant][questionId] !== undefined;
 
       newAnswers[participant] = {
         ...newAnswers[participant],
         [questionId]: state.pendingOptionId,
       } as AnswerMap;
+
+      if (isReAnswer) {
+        return {
+          state: {
+            ...state,
+            answers: newAnswers as GameAnswers,
+            pendingOptionId: state.pendingOptionId,
+          },
+          error: null,
+        };
+      }
 
       // Determinar si es la última pregunta
       if (isLastQuestion(state.currentQuestionIndex)) {
@@ -213,11 +222,6 @@ export function gameReducer(state: GameState, action: GameAction): ReducerResult
 
       const participant = getActiveParticipant(state.phase);
       const questionId = currentMeta.id;
-
-      // Prevenir adivinanza duplicada
-      if (state.guesses[participant][questionId] !== undefined) {
-        return { state, error: "Ya se ha registrado una adivinanza para esta pregunta." };
-      }
 
       // Determinar qué respuestas está adivinando este participante
       // Participant B guesses A's answers, Participant A guesses B's answers
@@ -282,6 +286,32 @@ export function gameReducer(state: GameState, action: GameAction): ReducerResult
         state: {
           ...state,
           currentQuestionIndex: state.currentQuestionIndex + 1,
+        },
+        error: null,
+      };
+    }
+
+    // ── GO_TO_QUESTION ────────────────────────────────────────────────────
+    case "GO_TO_QUESTION": {
+      if (!isAnsweringPhase(state.phase) && !isGuessingPhase(state.phase)) {
+        return { state, error: "Solo se puede navegar entre preguntas durante una fase de respuesta o adivinanza." };
+      }
+
+      if (action.index < 0 || action.index >= state.questionMetadata.length) {
+        return { state, error: "Índice de pregunta fuera de rango." };
+      }
+
+      const participant = getActiveParticipant(state.phase);
+      const questionId = state.questionMetadata[action.index]!.id;
+      const existingAnswer = isAnsweringPhase(state.phase)
+        ? state.answers[participant][questionId]
+        : state.guesses[participant][questionId];
+
+      return {
+        state: {
+          ...state,
+          currentQuestionIndex: action.index,
+          pendingOptionId: existingAnswer ?? null,
         },
         error: null,
       };

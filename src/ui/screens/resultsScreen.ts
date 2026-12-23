@@ -12,6 +12,51 @@ interface ResultsScreenProps {
   readonly onRestart: () => void;
 }
 
+// ─── Generador de corazones fraccionados SVG ──────────────────────────────
+
+let heartIdCounter = 0;
+
+function renderHeartChart(details: readonly GuessDetail[]): SVGElement {
+  const clipId = `heart-clip-${++heartIdCounter}`;
+  const total = details.length;
+  const cx = 50;
+  const cy = 42;
+  const r = 68;
+  const heartPath = "M50,28 C50,10 10,10 10,38 C10,62 50,88 50,92 C50,88 90,62 90,38 C90,10 50,10 50,28 Z";
+
+  let inner = `<path d="${heartPath}" fill="#f1f5f9"/>`;
+
+  for (let i = 0; i < total; i++) {
+    const detail = details[i]!;
+    const a1 = (i * 45 - 90) * Math.PI / 180;
+    const a2 = ((i + 1) * 45 - 90) * Math.PI / 180;
+    const x1 = +(cx + r * Math.cos(a1)).toFixed(1);
+    const y1 = +(cy + r * Math.sin(a1)).toFixed(1);
+    const x2 = +(cx + r * Math.cos(a2)).toFixed(1);
+    const y2 = +(cy + r * Math.sin(a2)).toFixed(1);
+    const fill = detail.isCorrect ? "#dc2626" : "#fca5a5";
+    inner += `<path d="M${cx},${cy} L${x1},${y1} A${r},${r} 0 0 1 ${x2},${y2} Z" fill="${fill}" stroke="#fff" stroke-width="0.3"/>`;
+  }
+
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 100 100");
+  svg.setAttribute("width", "68");
+  svg.setAttribute("height", "68");
+  svg.setAttribute("aria-hidden", "true");
+  svg.innerHTML = `
+    <defs>
+      <clipPath id="${clipId}">
+        <path d="${heartPath}"/>
+      </clipPath>
+    </defs>
+    <g clip-path="url(#${clipId})">
+      ${inner}
+    </g>
+    <path d="${heartPath}" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
+  `;
+  return svg;
+}
+
 export function renderResultsScreen(props: ResultsScreenProps): HTMLElement {
   const screen = document.createElement("div");
   screen.className = "flex flex-col items-center min-h-dvh px-6 py-8";
@@ -40,9 +85,54 @@ export function renderResultsScreen(props: ResultsScreenProps): HTMLElement {
     winnerEl.appendChild(trophy);
 
     const winnerText = document.createElement("p");
-    winnerText.className = "text-2xl font-bold text-emerald-700";
+    winnerText.className = "text-2xl font-bold text-emerald-700 animate-winner-glow";
     winnerText.textContent = `Gana ${escapeHtml(winnerName)}`;
     winnerEl.appendChild(winnerText);
+
+    // ── Animación de Cupido ────────────────────────────────────────
+    const animBox = document.createElement("div");
+    animBox.className = "victory-container";
+    animBox.setAttribute("aria-hidden", "true");
+
+    // Cupido (cuerpo principal)
+    const cupid = document.createElement("div");
+    cupid.className = "victory-cupid text-4xl";
+    cupid.textContent = "🧑‍🦰"; // cupido base
+    // Arco + flecha de corazón sobre Cupido
+    const bow = document.createElement("div");
+    bow.className = "absolute -top-2 -right-2 text-2xl pointer-events-none";
+    bow.textContent = "🏹❤️";
+    cupid.appendChild(bow);
+    animBox.appendChild(cupid);
+
+    // Flecha corazón voladora (trayectoria curva)
+    const heart = document.createElement("div");
+    heart.className = "shot heart-fly text-2xl";
+    heart.textContent = "❤️";
+    animBox.appendChild(heart);
+
+    // Explosión
+    const burst = document.createElement("div");
+    burst.className = "shot burst text-3xl";
+    burst.textContent = "✨";
+    animBox.appendChild(burst);
+
+    // Corazones flotantes de fondo
+    const positions = ["10%", "28%", "55%", "72%", "88%"];
+    const delays = ["0s", "0.8s", "1.6s", "2.4s", "3.2s"];
+    const sizes = ["text-lg", "text-base", "text-xl", "text-sm", "text-lg"];
+    const emojis = ["💕", "💗", "❤️", "💖", "💘"];
+    for (let i = 0; i < 5; i++) {
+      const fh = document.createElement("div");
+      fh.className = `shot bg-h ${sizes[i]!}`;
+      fh.style.left = positions[i]!;
+      fh.style.bottom = "10%";
+      fh.style.animationDelay = delays[i]!;
+      fh.textContent = emojis[i]!;
+      animBox.appendChild(fh);
+    }
+
+    winnerEl.appendChild(animBox);
   } else {
     const drawIcon = document.createElement("p");
     drawIcon.className = "text-5xl mb-2";
@@ -63,10 +153,10 @@ export function renderResultsScreen(props: ResultsScreenProps): HTMLElement {
   scoresContainer.className = "w-full max-w-sm flex flex-col gap-4 mb-6";
 
   scoresContainer.appendChild(
-    createScoreCard(props.participantA, props.result.scoreA, props.result.totalQuestions, "A")
+    createScoreCard(props.participantA, props.result.scoreA, props.result.totalQuestions, "A", props.result.details.A)
   );
   scoresContainer.appendChild(
-    createScoreCard(props.participantB, props.result.scoreB, props.result.totalQuestions, "B")
+    createScoreCard(props.participantB, props.result.scoreB, props.result.totalQuestions, "B", props.result.details.B)
   );
 
   screen.appendChild(scoresContainer);
@@ -159,12 +249,17 @@ function createScoreCard(
   name: string,
   score: number,
   total: number,
-  participantId: string
+  participantId: string,
+  details: readonly GuessDetail[]
 ): HTMLElement {
   const card = document.createElement("div");
   card.className = "bg-white rounded-xl border border-slate-200 p-4 flex items-center gap-4";
 
-  const colorClass = participantId === "A" ? "text-emerald-600" : "text-blue-600";
+  // Corazón fraccionado
+  const heartContainer = document.createElement("div");
+  heartContainer.className = "shrink-0";
+  heartContainer.appendChild(renderHeartChart(details));
+  card.appendChild(heartContainer);
 
   const nameEl = document.createElement("div");
   nameEl.className = "flex-1";
@@ -185,7 +280,7 @@ function createScoreCard(
   scoreEl.className = "text-right";
 
   const scoreNum = document.createElement("p");
-  scoreNum.className = `text-2xl font-bold ${colorClass}`;
+  scoreNum.className = `text-2xl font-bold ${participantId === "A" ? "text-emerald-600" : "text-blue-600"}`;
   scoreNum.textContent = `${score}/${total}`;
   scoreEl.appendChild(scoreNum);
 

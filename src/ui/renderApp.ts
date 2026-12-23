@@ -81,6 +81,17 @@ export function createRenderer(controller: GameController): RenderFn {
             }
             render(container);
           },
+          onGoBack: () => {
+            controller.goToQuestion(controller.getProgress() - 1);
+            render(container);
+          },
+          onGoForward: () => {
+            controller.goToQuestion(controller.getProgress() + 1);
+            render(container);
+          },
+          canGoBack: controller.canGoBack(),
+          canGoForward: controller.canGoForward(),
+          hasAnswer: controller.hasCurrentQuestionAnswer(),
         });
         break;
       }
