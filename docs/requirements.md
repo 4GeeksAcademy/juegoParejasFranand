@@ -175,13 +175,10 @@ El banco deberá cumplir las siguientes condiciones:
 - Contener exactamente 20 preguntas.
 - No contener identificadores de preguntas duplicados.
 - Contener exactamente cuatro opciones por pregunta.
-- No contener identificadores de opciones duplicados dentro de una pregunta.
+- No contener identificadores de opciones duplicados en todo el banco de preguntas.
 - No contener enunciados vacíos.
 - No contener opciones vacías.
-- No presentar opciones textualmente duplicadas dentro de una misma pregunta.
-- Mantener identificadores estables para comparar respuestas.
-
-Una estructura que incumpla estas reglas deberá rechazarse antes de iniciar una partida.
+- No contener textos de opciones duplicados dentro de una misma pregunta.
 
 ## 4.5. Naturaleza de las respuestas
 
@@ -856,6 +853,8 @@ Cada criterio tendrá un identificador permanente para permitir su vinculación 
 | AC-056 | Los textos largos no rompen el diseño. |
 | AC-057 | Los estados de acierto y error no dependen exclusivamente del color. |
 | AC-058 | Los controles principales pueden utilizarse mediante teclado. |
+| AC-059 | El orden de las 20 preguntas y de sus cuatro opciones se mantiene idéntico durante las cuatro fases de preguntas y adivinanzas. |
+| AC-060 | La aplicación no permite iniciar una partida si el banco de preguntas no supera todas las validaciones estructurales. |
 
 ---
 

@@ -1,11 +1,11 @@
 
 # Traceability-Matrix.md
 
-**Proyecto:** JuegoParejasFranand  
-**Producto:** Couple Quiz  
-**Versión:** 0.2  
-**Fecha:** 22/12/2026  
-**Estado:** Cobertura documental definida, pendiente de ejecución.
+**Proyecto:** JuegoParejasFranand\
+**Producto:** Couple Quiz\
+**Versión:** 0.3\
+**Fecha:** 23/12/2026\
+**Estado:** Cobertura documental revisada, pendiente de ejecución de las pruebas.
 
 ---
 
@@ -71,18 +71,19 @@ Los identificadores de esta matriz deberán coincidir exactamente con los defini
 | AC-006 | UNIT-055 | Normalización de nombres |
 | AC-007 | UNIT-056, UNIT-057 | Límites de longitud |
 | AC-008 | UNIT-013, INT-001, UNIT-045 | Inicialización limpia |
+| AC-060 | UNIT-059, INT-009 | Rechazo de bancos inválidos |
 
 ## 3.2. Preguntas y respuestas personales
 
 | Criterio | Pruebas asociadas | Cobertura |
 |---|---|---|
-| AC-009 | UNIT-001, UNIT-002, UNIT-003 | Número de preguntas |
-| AC-010 | UNIT-001, UI-004 | Cuatro opciones |
+| AC-009 | UNIT-001, UNIT-002, UNIT-003, UNIT-059 | Número de preguntas |
+| AC-010 | UNIT-001, UNIT-007, UNIT-008, UI-004 | Cuatro opciones |
 | AC-011 | UI-005 | Una pregunta visible |
 | AC-012 | UI-006 | Selección de opciones |
 | AC-013 | UNIT-047 | Selección provisional modificable |
-| AC-014 | UNIT-014 | Bloqueo de avance sin selección |
-| AC-015 | UNIT-015, UNIT-046, INT-003 | Registro de respuestas |
+| AC-014 | UNIT-014, UI-014 | Bloqueo de avance sin selección |
+| AC-015 | UNIT-015, UNIT-046, INT-003, UI-014 | Registro de respuestas |
 | AC-016 | UNIT-062 | Inmutabilidad de respuestas confirmadas |
 | AC-017 | UI-007 | Indicador de progreso |
 
@@ -92,14 +93,14 @@ Los identificadores de esta matriz deberán coincidir exactamente con los defini
 |---|---|---|
 | AC-018 | UNIT-018, UNIT-019, UNIT-020 | Condición de inicio de adivinanzas de B |
 | AC-019 | UNIT-060 | Comparación de respuestas |
-| AC-020 | UNIT-030, UNIT-033 | Suma de puntos por acierto |
+| AC-020 | UNIT-030, UNIT-033, UNIT-039 | Suma de puntos por acierto |
 | AC-021 | UNIT-031, UNIT-034 | Ausencia de puntos por fallo |
 | AC-022 | UI-008 | Feedback verde |
 | AC-023 | UI-009 | Feedback rojo y verde |
 | AC-024 | RES-007 | Indicadores independientes del color |
 | AC-025 | UI-012 | Bloqueo de opciones evaluadas |
 | AC-026 | UNIT-022, UNIT-043 | Prevención de duplicados |
-| AC-027 | UNIT-051 | Bloqueo de avance sin adivinanza |
+| AC-027 | UNIT-051, UI-014 | Bloqueo de avance sin adivinanza |
 | AC-028 | UNIT-024, UNIT-025, UNIT-063 | Condición de inicio de adivinanzas de A |
 
 ## 3.4. Transiciones
@@ -151,6 +152,7 @@ Los identificadores de esta matriz deberán coincidir exactamente con los defini
 | AC-056 | RES-006 | Textos largos |
 | AC-057 | RES-007 | Indicadores de estado accesibles |
 | AC-058 | RES-008 | Navegación por teclado |
+| AC-059 | E2E-011 | Orden fijo de preguntas y opciones |
 
 ---
 
@@ -188,10 +190,12 @@ Esta sección relaciona los futuros módulos de implementación con las pruebas 
 | `domain/validation.ts` | UNIT-001 a UNIT-012, UNIT-055 a UNIT-059 |
 | `domain/gameReducer.ts` | UNIT-013 a UNIT-029, UNIT-041 a UNIT-063 |
 | `domain/scoring.ts` | UNIT-030 a UNIT-040, UNIT-044 |
-| `app/gameController.ts` | INT-001 a INT-008 |
+| `app/gameController.ts` | INT-001 a INT-009 |
 | `data/questions.ts` | UNIT-001, UNIT-004 a UNIT-012, UNIT-058, UNIT-059 |
 | `ui/renderApp.ts` | UI-001 a UI-013 |
-| `ui/screens/` | UI-001 a UI-013, E2E-001 a E2E-010 |
+| `ui/screens/` | UI-001 a UI-014, E2E-001 a E2E-011 |
+| `ui/screens/questionScreen.ts` | UI-014 |
+| E2E y banco de preguntas | E2E-011 |
 | `ui/components/` | UI-004 a UI-009, UI-012, UI-013, RES-001 a RES-010 |
 | Configuración PWA | OFF-001 a OFF-003 |
 | Integridad y seguridad | SEC-001 a SEC-007 |
@@ -254,7 +258,7 @@ La cobertura de ejecución se considerará completa únicamente después de impl
 
 # 9. Estado del documento
 
-**Versión:** 0.2  
+**Versión:** 0.2\
 **Estado:** Matriz de trazabilidad consolidada, pendiente de validación mediante ejecución.
 
 Este documento forma parte de la especificación de calidad del MVP y deberá mantenerse sincronizado con los requisitos y el plan de pruebas.

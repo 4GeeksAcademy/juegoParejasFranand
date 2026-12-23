@@ -1,42 +1,49 @@
 
 # Architecture.md
 
-**Proyecto:** Couple Quiz  
-**Versión:** 0.1  
-**Estado:** Propuesta de arquitectura para revisión  
-**Tipo:** Aplicación web local-first, PWA y frontend sin backend.
+**Proyecto:** JuegoParejasFranand\
+**Producto:** Couple Quiz\
+**Versión:** 0.2\
+**Fecha:** 23/12/2026\
+**Estado:** Arquitectura revisada y ratificada como base de implementación.
 
 ---
 
-## 1. Objetivo de la arquitectura
+# 1. Objetivo de la arquitectura
 
-Definir una arquitectura sencilla, modular y mantenible para una aplicación web de preguntas en pareja.
+Definir una arquitectura sencilla, modular y mantenible para una aplicación web interactiva dirigida a dos participantes que comparten un único dispositivo.
 
-La arquitectura debe permitir:
+La arquitectura deberá permitir:
 
 - Ejecutar una partida completa en un único dispositivo.
-- Funcionar sin conexión después de la carga e instalación inicial.
-- Mantener separadas las reglas del juego y la interfaz.
-- Evitar almacenamiento persistente de datos personales.
+- Funcionar sin conexión después de la preparación inicial de la PWA.
+- Separar las reglas del juego de la interfaz gráfica.
+- Evitar el almacenamiento persistente de datos personales.
 - Facilitar las pruebas automatizadas.
 - Permitir modificar el diseño sin alterar las reglas.
-- Facilitar la incorporación de nuevas funcionalidades en el futuro.
+- Facilitar futuras ampliaciones sin introducir complejidad innecesaria.
 
-### Principio arquitectónico
+## 1.1. Principio arquitectónico
 
 La lógica del juego será independiente del navegador, de la interfaz gráfica y de las herramientas de construcción.
 
-El dominio contendrá las reglas. La interfaz se limitará a representar los datos y transmitir las acciones del usuario.
+El dominio contendrá las reglas y restricciones.
+
+La aplicación coordinará las operaciones.
+
+Los datos proporcionarán el banco de preguntas.
+
+La interfaz representará el estado y comunicará las acciones del usuario.
 
 ---
 
-## 2. Arquitectura general
+# 2. Arquitectura general
 
-Se utilizará una arquitectura modular por responsabilidades, con separación entre dominio, aplicación, datos e interfaz.
+Se utilizará una arquitectura frontend modular, organizada por responsabilidades.
 
-No se incorporará una arquitectura de microservicios, cliente-servidor ni una arquitectura hexagonal completa. Su complejidad no estaría justificada.
+No se incorporará una arquitectura cliente-servidor, microservicios ni una arquitectura hexagonal completa.
 
-### Diagrama general
+Su complejidad no estaría justificada para el MVP.
 
 ```mermaid
 flowchart TD
@@ -48,25 +55,26 @@ flowchart TD
 
     D --> E["Estado de partida"]
     D --> F["Reglas y transiciones"]
-    D --> G["Cálculo de puntuaciones"]
+    D --> G["Validaciones"]
+    D --> H["Cálculo de puntuaciones"]
 
-    C --> H["Banco de preguntas"]
+    C --> I["Banco de preguntas"]
 
-    C --> I["Actualización de interfaz"]
+    C --> J["Actualización de interfaz"]
 
-    J["Vite"] --> K["Aplicación compilada"]
-    K --> L["PWA / Service Worker"]
+    K["Vite"] --> L["Aplicación compilada"]
+    L --> M["PWA / Service Worker"]
 
-    L --> B
+    M --> B
 ```
 
-### Responsabilidades
+## 2.1. Responsabilidades
 
-**Interfaz gráfica:** presenta las preguntas, opciones, transiciones y resultados.
+**Interfaz gráfica:** presenta las preguntas, respuestas, transiciones y resultados.
 
-**Controlador:** recibe las acciones de la interfaz, las transmite al dominio y actualiza la presentación.
+**Controlador:** recibe las acciones de la interfaz, las coordina con el dominio y prepara los datos necesarios para la presentación.
 
-**Dominio:** valida las acciones, administra las transiciones y calcula los resultados.
+**Dominio:** valida las acciones, administra el estado, aplica las transiciones y calcula los resultados.
 
 **Banco de preguntas:** contiene los datos estáticos de las 20 preguntas.
 
@@ -74,7 +82,7 @@ flowchart TD
 
 ---
 
-## 3. Estructura definitiva de carpetas
+# 3. Estructura de carpetas
 
 ```text
 couple-quiz/
@@ -117,21 +125,34 @@ couple-quiz/
 │   │
 │   └── main.ts
 │
-├── tests/
-│   ├── unit/
-│   │   ├── gameReducer.test.ts
-│   │   ├── scoring.test.ts
-│   │   └── validation.test.ts
-│   │
-│   └── e2e/
-│       ├── completeGame.spec.ts
-│       ├── offline.spec.ts
-│       └── responsive.spec.ts
+tests/
 │
+├── fixtures/
+│   └── gameScenarios.ts
+│
+├── unit/
+│   ├── gameReducer.test.ts
+│   ├── scoring.test.ts
+│   └── validation.test.ts
+│
+├── integration/
+│   └── gameController.integration.test.ts
+│
+└── e2e/
+|   ├── completeGame.spec.ts
+|   ├── offline.spec.ts
+|   ├── responsive.spec.ts
+|   ├── ui.spec.ts
+|   └── security.spec.ts
+|
 ├── docs/
 │   ├── requirements.md
 │   ├── architecture.md
 │   ├── test-plan.md
+│   ├── traceability-matrix.md
+│   ├── question-bank.md
+│   ├── discovery-approval.md
+│   │
 │   └── decisions/
 │       ├── ADR-001-no-backend.md
 │       ├── ADR-002-volatile-memory.md
@@ -144,151 +165,147 @@ couple-quiz/
 ├── vite.config.ts
 ├── eslint.config.js
 ├── AGENTS.md
+├── .gitignore
 └── README.md
 ```
 
-### Justificación de la estructura
-
-#### `app/`
-
-Contendrá la coordinación del funcionamiento general.
-
-`gameController.ts` será el intermediario entre la interfaz y el dominio.
-
-No contendrá directamente las reglas para calcular puntuaciones o determinar si una respuesta es correcta.
-
-#### `domain/`
-
-Contendrá la lógica central del juego.
-
-- `model.ts`: tipos, interfaces y estructuras de datos.
-- `gameReducer.ts`: operaciones permitidas y transiciones de estado.
-- `scoring.ts`: cálculo de resultados.
-- `validation.ts`: validación del banco de preguntas y de los datos.
-
-Esta carpeta será independiente del navegador.
-
-#### `data/`
-
-`questions.ts` contendrá el banco estático de preguntas.
-
-Se validará antes de iniciar una partida.
-
-#### `ui/`
-
-Contendrá exclusivamente la presentación.
-
-**Screens:**
-
-- `startScreen.ts`: inicio y nombres.
-- `questionScreen.ts`: responder o adivinar.
-- `handoffScreen.ts`: transición entre participantes.
-- `resultsScreen.ts`: puntuaciones finales.
-
-**Components:**
-
-- `questionCard.ts`: tarjeta de pregunta.
-- `optionButton.ts`: botón de respuesta.
-- `progressBar.ts`: indicador de progreso.
-
-Los componentes no implementarán reglas de negocio.
-
-#### `styles/`
-
-Contendrá Tailwind CSS y los estilos complementarios específicos de la aplicación.
-
-#### `tests/`
-
-Separará las pruebas de dominio de las pruebas de navegación completa.
-
-#### `docs/`
-
-Conservará los documentos que definen el proyecto.
-
-#### `AGENTS.md`
-
-Contendrá instrucciones que los agentes de programación deberán respetar.
-
-#### Archivos de configuración
-
-- `package.json`: dependencias y comandos.
-- `package-lock.json`: versiones concretas de dependencias instaladas.
-- `tsconfig.json`: configuración de TypeScript.
-- `vite.config.ts`: construcción y configuración PWA.
-- `eslint.config.js`: reglas de análisis estático.
-- `index.html`: documento HTML de entrada.
-
-El manifiesto PWA y el Service Worker se generarán mediante la configuración del proyecto y la herramienta PWA. No mantendremos copias manuales innecesarias en `public/`.
-
 ---
 
-## 4. Contratos y dependencias entre módulos
+# 4. Contratos y dependencias entre módulos
 
-Estableceremos unas reglas de importación para evitar que los archivos terminen dependiendo unos de otros sin control.
+Se establecerán reglas de importación para evitar dependencias circulares y responsabilidades mezcladas.
 
 | Módulo | Puede depender de | No debe depender de |
 |---|---|---|
 | Domain | Otros módulos del dominio | UI, navegador, Vite |
 | Data | Tipos del dominio | Controlador, UI |
 | App | Domain y Data | Componentes visuales directamente |
-| UI | Tipos y estructuras de presentación | Reglas de puntuación, almacenamiento |
+| UI | Interfaces de presentación y tipos necesarios | Reglas de puntuación y validación del dominio |
 | Main | App, UI y configuración | Lógica duplicada del dominio |
 
-### Regla fundamental
+## 4.1. Regla fundamental
 
 Las dependencias deben apuntar hacia el dominio, no al revés.
-
-Ejemplo:
 
 ```text
 Correcto:
 
 UI → Controller → Domain
 
+App → Data
+App → Domain
+
+Data → Domain (tipos)
+
 Incorrecto:
 
 Domain → UI
 Domain → DOM
 Domain → Browser Storage
+Domain → Data/questions.ts
 ```
 
-El dominio no debe conocer cómo se muestran las preguntas.
+El dominio no debe conocer el archivo donde se almacenan las preguntas.
+
+Recibirá únicamente la información necesaria para validar las operaciones de juego.
 
 ---
 
-## 5. Modelo de datos y estado
+# 5. Modelo de datos y estado
 
 El estado de la partida será único y vivirá en memoria.
 
-Se utilizarán tipos estrictos de TypeScript.
+Se utilizará TypeScript estricto y estructuras inmutables.
 
-### Participantes
+## 5.1. Identificadores de participantes
 
 ```typescript
 type ParticipantId = "A" | "B";
 
 interface Participant {
-  id: ParticipantId;
-  name: string;
+  readonly id: ParticipantId;
+  readonly name: string;
 }
 ```
 
-### Preguntas y opciones
+Los identificadores internos no dependerán de los nombres visibles.
+
+Dos participantes podrán utilizar el mismo nombre sin provocar confusión en el sistema.
+
+## 5.2. Preguntas y opciones
 
 ```typescript
 interface Option {
-  id: string;
-  text: string;
+  readonly id: string;
+  readonly text: string;
 }
 
 interface Question {
-  id: string;
-  text: string;
-  options: Option[];
+  readonly id: string;
+  readonly text: string;
+  readonly options: readonly Option[];
 }
 ```
 
-### Fases del juego
+`Question` y `Option` representan el banco completo de contenido.
+
+El banco será importado desde `data/questions.ts`.
+
+## 5.3. Metadatos de preguntas
+
+Se incorporará una estructura específica para representar la información mínima que necesita el dominio para validar las acciones.
+
+```typescript
+interface QuestionMetadata {
+  readonly id: string;
+  readonly optionIds: readonly string[];
+}
+```
+
+Su función es permitir que el dominio:
+
+- Identifique la pregunta actual.
+- Compruebe que una opción pertenece a esa pregunta.
+- Compruebe que todos los identificadores son válidos.
+- Evite registrar opciones inexistentes.
+- Mantenga la independencia respecto al contenido textual del banco.
+
+Los metadatos no contendrán enunciados ni textos descriptivos de las opciones.
+
+### Ejemplo conceptual
+
+Una pregunta del banco:
+
+```typescript
+const question: Question = {
+  id: "q01",
+  text: "En un día libre, ¿qué plan elegiría?",
+  options: [
+    { id: "q01_a", text: "Descansar en casa" },
+    { id: "q01_b", text: "Salir a pasear" },
+    { id: "q01_c", text: "Practicar deporte" },
+    { id: "q01_d", text: "Quedar con amigos" }
+  ]
+};
+```
+
+Sus metadatos serán:
+
+```typescript
+const metadata: QuestionMetadata = {
+  id: "q01",
+  optionIds: [
+    "q01_a",
+    "q01_b",
+    "q01_c",
+    "q01_d"
+  ]
+};
+```
+
+El dominio podrá validar las opciones sin necesitar conocer sus textos.
+
+## 5.4. Fases del juego
 
 ```typescript
 type GamePhase =
@@ -302,70 +319,228 @@ type GamePhase =
   | "finished";
 ```
 
-La notación `guessing_A_by_B` significa que B está intentando adivinar las respuestas de A.
+La nomenclatura se mantendrá estable durante todo el proyecto.
 
-### Respuestas
+`guessing_A_by_B` significa que B está intentando adivinar las respuestas de A.
+
+`guessing_B_by_A` significa que A está intentando adivinar las respuestas de B.
+
+## 5.5. Estructuras de respuestas
 
 ```typescript
-type AnswerMap = Record<string, string>;
+type AnswerMap = Readonly<Record<string, string>>;
 
 interface GameAnswers {
-  A: AnswerMap;
-  B: AnswerMap;
+  readonly A: AnswerMap;
+  readonly B: AnswerMap;
 }
 
 interface GameGuesses {
-  A: AnswerMap;
-  B: AnswerMap;
+  readonly A: AnswerMap;
+  readonly B: AnswerMap;
 }
 ```
 
-Las claves serán los identificadores de las preguntas y los valores serán los identificadores de las opciones.
+Las claves serán identificadores de preguntas y los valores serán identificadores de opciones.
 
-### Estado global
+Correspondencia:
+
+- `answers.A`: respuestas personales de A.
+- `answers.B`: respuestas personales de B.
+- `guesses.A`: adivinanzas realizadas por A.
+- `guesses.B`: adivinanzas realizadas por B.
+
+## 5.6. Estado global
 
 ```typescript
 interface GameState {
-  phase: GamePhase;
+  readonly phase: GamePhase;
 
-  participants: {
-    A: Participant;
-    B: Participant;
+  readonly participants: {
+    readonly A: Participant;
+    readonly B: Participant;
   };
 
-  answers: GameAnswers;
+  readonly questionMetadata: readonly QuestionMetadata[];
 
-  guesses: GameGuesses;
+  readonly answers: GameAnswers;
 
-  currentQuestionIndex: number;
+  readonly guesses: GameGuesses;
 
-  pendingOptionId: string | null;
+  readonly currentQuestionIndex: number;
+
+  readonly pendingOptionId: string | null;
 }
 ```
 
-`pendingOptionId` representa la selección provisional de una respuesta personal antes de confirmarla.
+### Responsabilidades de cada propiedad
 
-El nombre de esta propiedad es siempre `pendingOptionId`, tanto en el modelo de datos (`GameState`) como en las acciones (`SELECT_ANSWER` la establece, `CONFIRM_ANSWER` la consume y la limpia) y en las reglas del controlador. No se utilizarán nombres alternativos como `selectedOptionId`, `tempSelection` o `currentSelection` en ningún módulo del dominio, del controlador ni de la interfaz.
+**phase:** identifica la fase actual de la partida.
 
-Las adivinanzas se registrarán al seleccionarlas y se evaluarán inmediatamente.
+**participants:** conserva los nombres e identificadores de ambos participantes.
 
-La corrección se podrá derivar comparando la adivinanza almacenada con la respuesta de la pareja. No necesitamos guardar una segunda copia del resultado.
+**questionMetadata:** contiene los identificadores de las 20 preguntas y sus opciones.
 
-### Principios de gestión del estado
+**answers:** almacena las respuestas personales definitivas.
 
-1. No modificar directamente objetos compartidos.
-2. Utilizar actualizaciones controladas e inmutables.
-3. No guardar datos derivados si pueden calcularse.
-4. No mantener dos fuentes diferentes de verdad.
-5. Validar todas las acciones antes de modificar el estado.
+**guesses:** almacena las adivinanzas definitivas.
+
+**currentQuestionIndex:** identifica la pregunta activa, cuando existe una fase de preguntas.
+
+**pendingOptionId:** conserva la selección provisional de una respuesta personal antes de confirmarla.
+
+### Reglas del estado
+
+1. No se modificarán directamente los objetos existentes.
+2. Las actualizaciones se realizarán mediante nuevas estructuras.
+3. No se almacenarán datos derivados si pueden calcularse.
+4. No existirá más de una fuente de verdad.
+5. Las acciones deberán validarse antes de actualizar el estado.
+6. `pendingOptionId` solamente podrá contener una selección provisional durante las fases de respuesta personal.
+7. Las fases de adivinanza no utilizarán selecciones provisionales.
+8. En las fases con preguntas activas, el índice estará comprendido entre 0 y 19.
+9. En las fases sin pregunta activa, el índice se mantendrá en cero.
+10. El estado `finished` conservará los datos necesarios para mostrar los resultados hasta que se inicie una nueva partida.
+
+En el estado inicial `idle`, el banco de metadatos estará vacío y las estructuras de respuestas y adivinanzas estarán vacías.
 
 ---
 
-## 6. Gestión de transiciones
+# 6. Validaciones, inicialización y transiciones
 
-`gameReducer.ts` será responsable de aplicar las acciones válidas.
+`gameReducer.ts` será responsable de aplicar las acciones válidas sobre el estado de la partida.
 
-Las acciones se definirán mediante un tipo discriminado:
+`validation.ts` contendrá las funciones de validación necesarias.
+
+El controlador será responsable de coordinar la validación del banco completo y el inicio de la partida.
+
+## 6.1. Separación de responsabilidades de validación
+
+Existirán dos niveles de validación.
+
+### A. Validación del banco completo
+
+Responsable: `domain/validation.ts`.
+
+Función prevista:
+
+```typescript
+validateQuestionBank(questions)
+```
+
+Esta función recibirá el banco completo y comprobará:
+
+- Existencia de exactamente 20 preguntas.
+- Identificadores de preguntas no vacíos y únicos.
+- Existencia de exactamente cuatro opciones por pregunta.
+- Identificadores de opciones no vacíos y únicos globalmente.
+- Enunciados no vacíos.
+- Textos de opciones no vacíos.
+- Textos de opciones no duplicados dentro de una misma pregunta.
+
+Devolverá un resultado de validación que permita conocer si el banco es válido y, cuando no lo sea, identificar los errores encontrados.
+
+### B. Validación de metadatos
+
+Responsable: `domain/validation.ts`, utilizada por `gameReducer.ts`.
+
+Función prevista:
+
+```typescript
+validateQuestionMetadata(metadata)
+```
+
+Esta función comprobará:
+
+- Existencia de exactamente 20 elementos.
+- Identificadores de preguntas válidos y únicos.
+- Cuatro identificadores de opción por pregunta.
+- Identificadores de opciones no vacíos.
+- Identificadores de opciones únicos globalmente.
+
+Esta validación protege el dominio frente a metadatos incompletos o inválidos.
+
+No necesita conocer los textos de las preguntas.
+
+### Diferencia entre ambas validaciones
+
+| Validación | Qué comprueba | Cuándo |
+|---|---|---|
+| `validateQuestionBank()` | Estructura y contenido completo | Antes de iniciar la partida |
+| `validateQuestionMetadata()` | Estructura mínima necesaria para el dominio | Al recibir `START_GAME` |
+
+El dominio no confiará exclusivamente en el controlador.
+
+Aunque el controlador valide previamente el banco, el dominio volverá a comprobar los metadatos que recibe.
+
+---
+
+## 6.2. Proceso de inicialización
+
+El proceso será el siguiente:
+
+```mermaid
+flowchart TD
+    A["Usuario pulsa comenzar"]
+    B["gameController.ts"]
+    C["Importar banco de preguntas"]
+    D["validateQuestionBank()"]
+    E{"¿Banco válido?"}
+    F["Mostrar error controlado"]
+    G["Extraer QuestionMetadata"]
+    H["Construir START_GAME"]
+    I["gameReducer.ts"]
+    J["validateQuestionMetadata()"]
+    K{"¿Metadatos válidos?"}
+    L["Crear estado de partida"]
+    M["Rechazar inicialización"]
+
+    A --> B --> C --> D --> E
+    E -->|No| F
+    E -->|Sí| G --> H --> I --> J --> K
+    K -->|Sí| L
+    K -->|No| M
+```
+
+### Responsabilidad del controlador
+
+`gameController.ts`:
+
+1. Obtendrá el banco desde `data/questions.ts`.
+2. Ejecutará `validateQuestionBank()`.
+3. Si la validación falla, impedirá iniciar la partida.
+4. Si la validación es correcta, extraerá los identificadores de preguntas y opciones.
+5. Generará una estructura de `QuestionMetadata`.
+6. Enviará la acción `START_GAME` al dominio.
+7. Solicitará la actualización de la interfaz según el resultado.
+
+La extracción de metadatos se realizará mediante una transformación de los datos validados:
+
+```typescript
+const questionMetadata = questions.map((question) => ({
+  id: question.id,
+  optionIds: question.options.map((option) => option.id)
+}));
+```
+
+La transformación no modificará el banco original.
+
+### Responsabilidad del dominio
+
+`gameReducer.ts`:
+
+1. Comprobará que la fase actual permite iniciar una partida.
+2. Validará los metadatos recibidos.
+3. Rechazará los metadatos inválidos.
+4. Creará el nuevo estado únicamente si todas las comprobaciones son correctas.
+
+El dominio no importará directamente `data/questions.ts`.
+
+---
+
+## 6.3. Acciones del juego
+
+Se utilizará un tipo discriminado para identificar las acciones permitidas.
 
 ```typescript
 type GameAction =
@@ -375,6 +550,7 @@ type GameAction =
         A: string;
         B: string;
       };
+      questionMetadata: readonly QuestionMetadata[];
     }
   | {
       type: "SELECT_ANSWER";
@@ -398,17 +574,9 @@ type GameAction =
     };
 ```
 
-Las acciones estarán sujetas al estado actual.
+## 6.4. Resultado de las transiciones
 
-Ejemplos:
-
-- `CONFIRM_ANSWER` solo se permitirá en fases de respuesta personal.
-- `SUBMIT_GUESS` solo se permitirá en fases de adivinanza.
-- `CONTINUE` solo se permitirá cuando exista una respuesta o adivinanza registrada.
-- `CONTINUE_HANDOFF` solo se permitirá durante una transición.
-- `NEW_GAME` solo iniciará una partida vacía.
-
-La función de transición devolverá un resultado controlado:
+La función de transición devolverá un resultado controlado.
 
 ```typescript
 type TransitionResult =
@@ -422,106 +590,228 @@ type TransitionResult =
     };
 ```
 
-Una acción inválida no modificará el estado actual.
+Una acción inválida no modificará el estado existente.
 
-No dependeremos únicamente de que los botones estén desactivados en la interfaz para proteger las reglas.
+El controlador gestionará los errores devueltos y evitará que los mensajes técnicos internos se presenten directamente al usuario.
 
+## 6.5. Identificación de la pregunta activa
 
-### 6.1. Reglas de ejecución de acciones
+Durante una fase de preguntas, el dominio obtendrá la pregunta activa mediante:
 
-**CONFIRM_ANSWER**
+- `currentQuestionIndex`.
+- `questionMetadata[currentQuestionIndex]`.
 
-- Solo se permitirá durante `answering_A` o `answering_B`.
-- Será obligatorio disponer de una selección provisional válida.
-- Registrará la respuesta personal.
-- Eliminará la selección provisional.
-- Incrementará el índice de pregunta.
-- Si se ha completado la pregunta número 20, realizará la transición correspondiente.
+A partir de los metadatos podrá comprobar:
 
-**SUBMIT_GUESS**
+- El identificador de la pregunta.
+- Los identificadores de las cuatro opciones permitidas.
 
-- Solo se permitirá durante las fases de adivinanza.
-- Comprobará que existe una respuesta original de la pareja.
-- Validará el identificador de la opción.
-- Registrará una única adivinanza.
-- No incrementará el índice.
-- El resultado se derivará comparando la adivinanza con la respuesta original.
+El texto del enunciado y de las opciones se obtendrá del banco de preguntas validado, mediante la información preparada por el controlador para la interfaz.
 
-**CONTINUE**
+De este modo, el dominio puede validar una opción sin conocer su contenido visual.
 
-- Solo se permitirá durante una fase de adivinanza.
-- Requerirá que la pregunta actual tenga una adivinanza registrada.
-- Incrementará el índice cuando existan preguntas pendientes.
-- Si se ha completado la última pregunta, realizará la transición correspondiente.
+## 6.6. Reglas de ejecución de acciones
 
-**CONTINUE_HANDOFF**
+### START_GAME
 
-- Solo se permitirá durante `handoff_to_B` o `handoff_to_A`.
-- Activará la siguiente fase.
-- Reiniciará el índice de pregunta a cero.
+Solo se permitirá desde `idle`.
 
-**START_GAME**
+Deberá:
 
-- Solo se permitirá desde `idle`.
-- Requerirá nombres normalizados y un banco de preguntas válido.
-- Inicializará todas las estructuras de la partida.
+- Recibir nombres normalizados.
+- Recibir exactamente 20 elementos de metadatos.
+- Validar todos los identificadores.
+- Inicializar respuestas y adivinanzas vacías.
+- Establecer `answering_A`.
+- Establecer índice cero.
+- Establecer `pendingOptionId` a `null`.
 
-**NEW_GAME**
+Si alguna comprobación falla, no se iniciará la partida.
 
-- Solo se permitirá desde `finished`.
-- Eliminará lógicamente todas las respuestas y adivinanzas de la partida anterior.
-- Devolverá la aplicación a `idle`.
-- Reiniciará el índice.
-- Permitirá introducir nuevos nombres.
+### SELECT_ANSWER
 
-### 6.2. Gestión del feedback
+Solo se permitirá durante:
+
+- `answering_A`
+- `answering_B`
+
+Deberá:
+
+- Identificar la pregunta activa.
+- Comprobar que la opción pertenece a esa pregunta.
+- Guardar o sustituir la selección provisional.
+- No registrar todavía la respuesta definitiva.
+- No incrementar el índice.
+
+Se permitirá cambiar la selección antes de confirmar.
+
+### CONFIRM_ANSWER
+
+Solo se permitirá durante:
+
+- `answering_A`
+- `answering_B`
+
+Deberá:
+
+- Exigir una selección provisional válida.
+- Comprobar que no existe una respuesta definitiva previa para la pregunta activa.
+- Registrar la respuesta en el mapa del participante correspondiente.
+- Eliminar la selección provisional.
+
+Si quedan preguntas:
+
+- Incrementará el índice exactamente una posición.
+
+Si se confirma la pregunta número 20:
+
+- Durante `answering_A`, pasará a `handoff_to_B`.
+- Durante `answering_B`, pasará a `handoff_to_A`.
+- Reiniciará el índice a cero.
+
+### SUBMIT_GUESS
+
+Solo se permitirá durante:
+
+- `guessing_A_by_B`
+- `guessing_B_by_A`
+
+Deberá:
+
+- Identificar la pregunta activa.
+- Comprobar que la opción pertenece a esa pregunta.
+- Comprobar que existe la respuesta original de la pareja.
+- Comprobar que no existe una adivinanza previa para esa pregunta.
+- Registrar inmediatamente la adivinanza.
+
+La correspondencia será:
+
+| Fase | Respuesta original | Adivinanza |
+|---|---|---|
+| `guessing_A_by_B` | `answers.A` | `guesses.B` |
+| `guessing_B_by_A` | `answers.B` | `guesses.A` |
+
+El índice no avanzará al registrar una adivinanza.
+
+El resultado deberá permanecer disponible para la interfaz.
+
+### CONTINUE
+
+Solo se permitirá durante:
+
+- `guessing_A_by_B`
+- `guessing_B_by_A`
+
+Deberá comprobar que existe una adivinanza para la pregunta activa.
+
+Si existen preguntas pendientes:
+
+- Incrementará el índice exactamente una posición.
+
+Si se ha completado la última pregunta:
+
+- Durante `guessing_A_by_B`, cambiará a `answering_B`.
+- Durante `guessing_B_by_A`, cambiará a `finished`.
+- Reiniciará el índice a cero.
+
+No se permitirá continuar cuando la pregunta actual no haya sido adivinada.
+
+### CONTINUE_HANDOFF
+
+Solo se permitirá durante:
+
+- `handoff_to_B`
+- `handoff_to_A`
+
+Comportamiento:
+
+- Desde `handoff_to_B`, pasará a `guessing_A_by_B`.
+- Desde `handoff_to_A`, pasará a `guessing_B_by_A`.
+
+Reiniciará el índice a cero.
+
+### NEW_GAME
+
+Solo se permitirá desde `finished`.
+
+Deberá:
+
+- Eliminar las referencias al estado anterior.
+- Reiniciar los mapas de respuestas.
+- Reiniciar los mapas de adivinanzas.
+- Vaciar los metadatos de la partida anterior.
+- Restablecer los participantes.
+- Volver a `idle`.
+- Reiniciar el índice.
+- Limpiar cualquier selección provisional.
+
+No se utilizará almacenamiento persistente.
+
+## 6.7. Reglas de integridad
+
+El dominio deberá impedir:
+
+1. Responder fuera de las fases personales.
+2. Adivinar fuera de las fases de adivinanza.
+3. Seleccionar una opción inexistente.
+4. Seleccionar una opción perteneciente a otra pregunta.
+5. Confirmar una respuesta sin selección provisional.
+6. Confirmar una respuesta previamente registrada.
+7. Registrar dos adivinanzas para una misma pregunta.
+8. Adivinar sin que exista una respuesta original.
+9. Continuar sin haber registrado la adivinanza.
+10. Cambiar de fase prematuramente.
+11. Finalizar una fase incompleta.
+12. Utilizar índices fuera del rango permitido.
+
+Una acción inválida no modificará el estado.
+
+## 6.8. Gestión del feedback
 
 Durante las fases de adivinanza no se almacenará un resultado independiente por pregunta.
 
-La interfaz obtendrá el feedback mediante la comparación entre:
+La interfaz derivará el feedback a partir de:
 
 - La respuesta original de la pareja.
-- La adivinanza registrada del participante actual.
-- El identificador de la pregunta activa.
+- La adivinanza del participante actual.
+- La pregunta activa.
 
-La existencia de una adivinanza para la pregunta actual determinará si el resultado ya debe mostrarse.
+Ejemplo:
+
+```typescript
+const isCorrect =
+  guessedOptionId === correctOptionId;
+```
+
+Se utilizarán los identificadores:
+
+- `correctOptionId`: opción original de la pareja.
+- `guessedOptionId`: opción registrada por quien adivina.
+
+No se mantendrá una segunda copia del resultado.
 
 El feedback permanecerá visible hasta ejecutar `CONTINUE`.
 
-### 6.3. Gestión del índice
+Las opciones quedarán bloqueadas después de registrar una adivinanza.
 
-El índice de pregunta se reiniciará a cero al comenzar cada fase de preguntas.
+---
 
-Durante una fase de adivinanza no avanzará al registrar la respuesta, sino al ejecutar `CONTINUE`.
+# 7. Gestión de puntuaciones
 
-Durante una fase de respuesta personal avanzará al confirmar la selección mediante `CONFIRM_ANSWER`.
+`scoring.ts` contendrá las funciones de cálculo.
 
-El dominio impedirá cualquier índice fuera del intervalo válido de preguntas.
+Las puntuaciones se derivarán exclusivamente de `answers` y `guesses`.
 
-### 6.4. Error de inicialización
-
-Si el banco de preguntas no supera la validación, no se permitirá iniciar una partida.
-
-La aplicación mostrará un estado de error controlado y no permitirá ejecutar operaciones sobre un banco inválido.
-
-
-## 7. Gestión de puntuaciones
-
-`scoring.ts` contendrá las funciones necesarias para comparar respuestas.
-
-Las reglas serán:
+## 7.1. Reglas
 
 - A obtiene puntos al adivinar las respuestas de B.
 - B obtiene puntos al adivinar las respuestas de A.
-- Un acierto equivale a un punto.
-- Un fallo equivale a cero puntos.
+- Cada acierto suma un punto.
+- Cada fallo suma cero puntos.
 - No existen puntos negativos.
+- Máximo de 20 puntos por participante.
 
-Las puntuaciones se calcularán a partir de las estructuras `answers` y `guesses`.
-
-No se almacenará una variable independiente con la puntuación acumulada.
-
-La función de cálculo recibirá los datos necesarios y devolverá un resultado:
+## 7.2. Resultado
 
 ```typescript
 interface ParticipantScore {
@@ -538,13 +828,23 @@ interface GameResults {
 }
 ```
 
-Esta función solo deberá utilizarse para una partida completa.
+El cálculo de resultados solo se considerará válido para una partida completa.
+
+No se incorporará una propiedad `score` independiente a `GameState`.
+
+## 7.3. Funciones previstas
+
+- `calculateParticipantScore()`
+- `calculateGameResults()`
+- `calculatePercentage()`
+
+Estas funciones deberán ser puras y comprobables mediante pruebas unitarias.
 
 ---
 
-## 8. Flujo interno de datos
+# 8. Flujo interno de datos
 
-Ejemplo de una selección de respuesta durante una adivinanza:
+Ejemplo de una adivinanza:
 
 ```mermaid
 sequenceDiagram
@@ -552,41 +852,47 @@ sequenceDiagram
     participant UI as Interfaz
     participant C as Controller
     participant D as Domain
-    participant S as Estado
 
     User->>UI: Selecciona opción
     UI->>C: SUBMIT_GUESS
-    C->>D: Validar y evaluar acción
-    D->>S: Actualizar adivinanza
+    C->>D: Validar acción
+    D->>D: Comprobar pregunta y opción
+    D->>D: Registrar adivinanza
     D-->>C: Nuevo estado
-    C->>UI: Solicitar renderizado
-    UI-->>User: Mostrar respuesta y feedback
+    C->>C: Obtener respuesta original
+    C->>C: Derivar feedback
+    C->>UI: Actualizar presentación
+    UI-->>User: Mostrar acierto o error
 ```
 
-El recorrido será siempre:
+El recorrido será:
 
-1. El usuario interactúa con un elemento visual.
+1. El usuario selecciona una opción.
 2. La interfaz comunica la acción al controlador.
 3. El controlador transmite la acción al dominio.
-4. El dominio comprueba las condiciones.
-5. El estado se actualiza si la acción es válida.
-6. La interfaz representa el nuevo estado.
+4. El dominio valida las condiciones.
+5. El estado se actualiza si la acción es correcta.
+6. El controlador obtiene los datos necesarios para presentar el resultado.
+7. La interfaz muestra el feedback.
+8. El participante pulsa «Siguiente».
+9. El controlador envía `CONTINUE`.
+10. El dominio avanza o realiza la transición correspondiente.
 
 ---
 
-## 9. Arquitectura de la interfaz gráfica
+# 9. Arquitectura de la interfaz gráfica
 
-Utilizaremos TypeScript nativo y la API DOM del navegador.
+Se utilizarán HTML5, TypeScript nativo y API DOM.
 
-No incorporaremos React ni otra biblioteca de componentes.
+No se incorporará React ni otro framework de componentes.
 
-### Renderizado
+## 9.1. Renderizado
 
-`renderApp.ts` identificará la fase de la partida y mostrará la pantalla correspondiente.
+`renderApp.ts` identificará la fase de la partida y solicitará la pantalla correspondiente.
 
-Cada pantalla recibirá los datos necesarios para su representación y las funciones de interacción correspondientes.
+Cada pantalla recibirá los datos y las acciones necesarias para su representación.
 
-### Una tarjeta, dos modalidades
+## 9.2. Una tarjeta, dos modalidades
 
 `questionScreen.ts` utilizará el mismo componente de pregunta en dos modalidades:
 
@@ -594,33 +900,50 @@ Cada pantalla recibirá los datos necesarios para su representación y las funci
 
 **guess:** intentar adivinar la respuesta de la pareja.
 
-La diferencia estará en el comportamiento de selección y evaluación, no en la estructura visual principal.
+La estructura visual principal será reutilizada.
 
-### Renderizado de elementos
+## 9.3. Diferencias de interacción
 
-Se utilizarán elementos HTML semánticos y métodos seguros del DOM.
+### Modo answer
 
-Los datos proporcionados por los participantes y los textos de las preguntas se insertarán mediante `textContent`, evitando interpretar contenido no confiable como HTML.
+- Seleccionar opción.
+- Modificar selección provisional.
+- Pulsar «Confirmar respuesta».
+- Registrar y avanzar inmediatamente.
 
-Los botones tendrán estados accesibles y controles de teclado.
+No se mostrará un botón independiente «Siguiente» para esta modalidad.
 
-El feedback incluirá:
+### Modo guess
 
-- Color.
-- Icono.
-- Texto descriptivo.
+- Seleccionar opción.
+- Evaluar inmediatamente.
+- Mostrar feedback.
+- Bloquear opciones.
+- Pulsar «Siguiente» para avanzar.
 
-No dependerá exclusivamente del color.
+## 9.4. Representación segura
 
-### Actualización de pantalla
+Los datos introducidos por los participantes y los textos de las preguntas se representarán mediante métodos seguros del DOM.
 
-Se utilizará un renderizado completo de la pantalla activa cuando cambie el estado relevante.
+Se utilizará `textContent` para contenido textual.
 
-Dada la pequeña dimensión de la aplicación, esta solución será suficientemente eficiente y mucho más sencilla de mantener que incorporar un motor de renderizado o una biblioteca de estado.
+Se evitará insertar contenido no confiable mediante `innerHTML`.
+
+Los estados visuales incluirán color, iconos y texto descriptivo.
+
+No dependerán únicamente del color.
+
+## 9.5. Actualización de pantalla
+
+Se utilizará un renderizado de la pantalla activa cuando cambie el estado relevante.
+
+Para el alcance del MVP esta solución será suficientemente eficiente y sencilla.
+
+No se incorporará un motor de renderizado adicional.
 
 ---
 
-## 10. Diseño y estilos
+# 10. Diseño y estilos
 
 Tecnologías:
 
@@ -631,23 +954,26 @@ Tecnologías:
 
 Tailwind se instalará mediante su plugin oficial para Vite.
 
-El archivo `main.css` contendrá la importación de Tailwind y los estilos específicos que no resulte conveniente expresar mediante utilidades.
+El archivo `main.css` contendrá la importación de Tailwind y los estilos complementarios específicos.
+
+Se seguirá una estrategia mobile-first.
+
+El diseño deberá contemplar:
+
+- Botones grandes y cómodos.
+- Tarjetas adaptables.
+- Contraste suficiente.
+- Espaciado adecuado.
+- Diseño vertical y horizontal.
+- Textos largos.
+- Accesibilidad mediante teclado.
+- Respeto a la preferencia de movimiento reducido.
 
 Se evitarán clases generadas mediante concatenaciones dinámicas que Tailwind no pueda detectar durante la compilación.
 
-El diseño seguirá estos principios:
-
-1. Mobile-first.
-2. Botones grandes y cómodos.
-3. Tarjetas de pregunta de altura adaptable.
-4. Contraste suficiente.
-5. Diseño sin desplazamientos horizontales innecesarios.
-6. Animaciones discretas y no intrusivas.
-7. Compatibilidad con orientación vertical y horizontal.
-
 ---
 
-## 11. Arquitectura offline y PWA
+# 11. Arquitectura offline y PWA
 
 Se utilizará:
 
@@ -658,51 +984,55 @@ Se utilizará:
 - Service Worker generado.
 - Caché de archivos estáticos.
 
-### ¿Por qué generateSW?
+## 11.1. Estrategia
 
-Porque la aplicación no necesita comportamientos complejos de red ni operaciones personalizadas en el Service Worker.
+Se empleará `generateSW` porque la aplicación no necesita comportamientos complejos de red ni operaciones personalizadas en el Service Worker.
 
-La generación automática reduce código propio y posibles errores.
+La generación automática reducirá el código propio que necesitamos mantener.
 
-No utilizaremos `injectManifest` salvo que en el futuro necesitemos un control personalizado que justifique escribir nuestro propio Service Worker.
+## 11.2. Recursos almacenados
 
-### Política de actualización
-
-Se utilizará una estrategia de actualización mediante aviso, no una actualización automática que recargue la aplicación durante una partida.
-
-Si existe una nueva versión:
-
-- Se detectará la actualización disponible.
-- Se podrá informar al usuario.
-- No se forzará una recarga durante una partida activa.
-- Se permitirá aplicar la actualización desde el inicio o después de finalizar la partida.
-
-Esto evita perder accidentalmente el estado en memoria debido a una actualización.
-
-### Recursos almacenados
-
-Se conservarán los recursos estáticos:
+Se conservarán los recursos estáticos necesarios:
 
 - HTML.
 - JavaScript.
 - CSS.
 - Iconos.
 - Manifiesto.
-- Archivos necesarios para abrir la aplicación.
+- Otros recursos necesarios para abrir la aplicación.
 
-No se almacenarán las respuestas personales en la caché del Service Worker.
+No se almacenarán respuestas personales ni puntuaciones en la caché.
 
-### Condición inicial
+## 11.3. Primera carga
 
-La primera carga y la instalación de los recursos offline necesitarán conexión, salvo que se utilice una instalación local previamente preparada.
+La primera visita y preparación de los recursos podrá necesitar conexión.
 
-El despliegue de producción utilizará HTTPS.
+La versión de producción utilizará HTTPS.
+
+Después de preparar correctamente los recursos y activar el Service Worker, la aplicación deberá poder abrirse sin conexión.
+
+## 11.4. Actualizaciones
+
+Se utilizará una estrategia de actualización mediante aviso.
+
+El comportamiento previsto será:
+
+1. Detectar una nueva versión.
+2. Mantener la versión actual durante una partida.
+3. Informar al usuario cuando corresponda.
+4. Permitir aplicar la actualización desde `idle` o `finished`.
+5. Aplicar los nuevos recursos de manera controlada.
+6. Evitar mezclas incompatibles de recursos de diferentes versiones.
+
+No se provocará una recarga automática durante una partida activa.
+
+La configuración concreta deberá verificarse mediante las pruebas offline.
 
 ---
 
-## 12. Almacenamiento y privacidad
+# 12. Almacenamiento y privacidad
 
-Se utilizará exclusivamente memoria de ejecución para los datos de las partidas.
+Se utilizará exclusivamente memoria de ejecución de JavaScript.
 
 No se utilizarán:
 
@@ -712,54 +1042,54 @@ No se utilizarán:
 - LocalStorage.
 - SessionStorage.
 - IndexedDB.
+- Cookies para respuestas.
 - Sincronización en la nube.
 
 Las respuestas existirán mientras la aplicación mantenga el estado de la partida en memoria.
 
-Al recargar la página o cerrar la aplicación, la partida no podrá recuperarse.
+Al recargar o destruir completamente el contexto de ejecución, la partida no podrá recuperarse mediante el programa.
 
-El navegador y el sistema operativo gestionan la memoria del proceso. Por tanto, la arquitectura garantiza ausencia de persistencia intencional de respuestas, no un borrado físico verificable de cada dato en el instante de salir de la aplicación.
+La aplicación no garantizará el borrado físico inmediato de todos los datos de memoria gestionados por el navegador o el sistema operativo.
 
-No será necesario cifrar las respuestas porque no se guardarán de forma persistente.
-
-La caché PWA almacenará recursos de ejecución, no los datos de los participantes.
+La caché PWA almacenará recursos de ejecución, nunca datos de juego.
 
 ---
 
-## 13. Seguridad
+# 13. Seguridad
 
 Se aplicarán estas medidas:
 
-- No incorporar claves privadas ni secretos en el frontend.
-- No interpretar como HTML los nombres y demás entradas.
-- Validar los identificadores de las opciones.
-- Rechazar estados y transiciones no válidos.
+- No incorporar claves privadas ni secretos.
+- No transmitir respuestas a servicios remotos.
+- Utilizar métodos seguros para representar entradas.
+- Validar opciones e identificadores.
+- Rechazar transiciones inválidas.
 - Evitar dependencias innecesarias.
 - Mantener el archivo de bloqueo de dependencias.
 - Ejecutar auditorías de dependencias.
-- Evitar recursos externos y scripts de terceros.
+- Evitar recursos externos innecesarios.
 - Utilizar HTTPS en producción.
-- Evaluar una política CSP compatible con los recursos de la aplicación y las restricciones del alojamiento.
+- Evaluar una política CSP compatible con la aplicación.
 
-No se utilizarán técnicas de ofuscación o cifrado del código como supuestas medidas de protección.
+No se utilizarán técnicas de ofuscación o cifrado del código como medidas de protección.
 
 El código frontend será inspeccionable.
 
 ---
 
-## 14. Herramientas y dependencias
+# 14. Herramientas y dependencias
 
-### Desarrollo y construcción
+## 14.1. Desarrollo y construcción
 
 | Dependencia | Responsabilidad |
 |---|---|
 | TypeScript | Tipado estático |
 | Vite | Servidor de desarrollo y compilación |
 | Tailwind CSS | Estilos |
-| @tailwindcss/vite | Integración de Tailwind con Vite |
+| @tailwindcss/vite | Integración de Tailwind |
 | vite-plugin-pwa | Generación de PWA y Service Worker |
 
-### Calidad y pruebas
+## 14.2. Calidad y pruebas
 
 | Dependencia | Responsabilidad |
 |---|---|
@@ -775,7 +1105,7 @@ Las dependencias y versiones se fijarán mediante `package-lock.json`.
 
 ---
 
-## 15. Comandos de proyecto previstos
+# 15. Comandos de proyecto previstos
 
 El proyecto ofrecerá, como mínimo, los siguientes comandos:
 
@@ -790,35 +1120,48 @@ El proyecto ofrecerá, como mínimo, los siguientes comandos:
 | `npm run test:e2e` | Ejecutar pruebas de navegador |
 | `npm run test:e2e:ui` | Ejecutar pruebas E2E en modo visual |
 
-El comando de construcción deberá incorporar la comprobación de tipos y las validaciones establecidas antes de generar la versión final.
+La construcción deberá incorporar comprobación de tipos y las validaciones establecidas.
 
-Las pruebas E2E se ejecutarán sobre una versión de producción cuando corresponda, especialmente para validar el Service Worker y el comportamiento offline.
+Las pruebas de Service Worker se realizarán sobre una versión compilada cuando corresponda.
 
 ---
 
-## 16. Criterios de calidad arquitectónica
+# 16. Criterios de calidad arquitectónica
 
 Consideraremos que la arquitectura se ha respetado cuando:
 
-1. El dominio no dependa de la interfaz gráfica.
-2. No existan reglas de puntuación dentro de componentes visuales.
-3. Todas las transiciones estén validadas.
-4. El estado de la partida tenga una única fuente de verdad.
-5. Las puntuaciones sean resultados derivados.
-6. No existan datos de respuestas almacenados persistentemente.
-7. La aplicación pueda funcionar sin servicios externos.
-8. Se pueda modificar el diseño sin alterar las reglas.
-9. El banco de preguntas pueda modificarse sin rehacer el controlador.
-10. Las principales funcionalidades dispongan de pruebas automatizadas.
+1. El dominio no dependa de la interfaz.
+2. El dominio no dependa directamente del banco de datos.
+3. El controlador valide el banco antes de iniciar la partida.
+4. El dominio valide los metadatos recibidos.
+5. Los identificadores de opciones sean únicos globalmente.
+6. Todas las transiciones estén protegidas.
+7. Las respuestas y adivinanzas se registren correctamente.
+8. El feedback permanezca visible hasta continuar.
+9. Las puntuaciones sean resultados derivados.
+10. El estado tenga una única fuente de verdad.
+11. No existan respuestas almacenadas persistentemente.
+12. La aplicación pueda funcionar sin servicios externos.
+13. El banco pueda modificarse sin rehacer el controlador.
+14. La interfaz pueda modificarse sin alterar las reglas.
+15. Las principales funcionalidades dispongan de pruebas automatizadas.
 
 ---
 
-## 17. Decisión final
+# 17. Decisión final
 
-Se aprueba como arquitectura de referencia una aplicación web frontend modular, desarrollada con TypeScript, Vite y Tailwind CSS, con PWA y funcionamiento offline.
+Se establece como arquitectura de referencia una aplicación web frontend modular, desarrollada con TypeScript, Vite y Tailwind CSS, con PWA y funcionamiento offline.
+
+La arquitectura incorpora una separación explícita entre:
+
+- Validación del banco completo.
+- Preparación de metadatos.
+- Validación de metadatos en el dominio.
+- Registro de respuestas.
+- Registro de adivinanzas.
+- Presentación del feedback.
+- Cálculo de puntuaciones.
 
 No se incorporará backend, base de datos ni inteligencia artificial en el producto final del MVP.
 
 La arquitectura prioriza simplicidad, separación de responsabilidades, facilidad de pruebas y mantenimiento.
-
-**Estado:** pendiente de validación antes de iniciar la implementación.

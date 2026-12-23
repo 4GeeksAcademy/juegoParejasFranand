@@ -1,10 +1,10 @@
 
 # Test-Plan.md
 
-**Proyecto:** JuegoParejasFranand  
-**Producto:** Couple Quiz  
-**Versión:** 0.2  
-**Fecha:** 22/12/2026  
+**Proyecto:** JuegoParejasFranand\
+**Producto:** Couple Quiz\
+**Versión:** 0.4\
+**Fecha:** 23/12/2026\
 **Estado:** Plan de pruebas definido, pendiente de ejecución.
 
 ---
@@ -145,6 +145,50 @@ Las pruebas deberán poder repetir estos escenarios con resultados idénticos.
 
 Se permitirá utilizar fixtures y mecanismos de preparación de datos exclusivos del entorno de pruebas. No se incorporarán controles de manipulación de puntuaciones en la versión de producción.
 
+## 4.4. Fixtures y escenarios deterministas
+
+Se preparará el archivo:
+
+`tests/fixtures/gameScenarios.ts`
+
+Los fixtures utilizarán el banco de preguntas aprobado como fuente de datos. No duplicarán los enunciados ni las opciones en archivos de prueba independientes.
+
+Las respuestas se construirán mediante los identificadores de opciones de cada pregunta, respetando su orden.
+
+### Escenario principal: puntuaciones 15/20 y 12/20
+
+Respuestas personales:
+
+- A selecciona la primera opción en las 20 preguntas.
+- B selecciona la segunda opción en las 20 preguntas.
+
+Adivinanzas de A sobre B:
+
+- Primeras 15 preguntas: segunda opción.
+- Últimas 5 preguntas: tercera opción.
+
+Resultado esperado: 15/20.
+
+Adivinanzas de B sobre A:
+
+- Primeras 12 preguntas: primera opción.
+- Últimas 8 preguntas: cuarta opción.
+
+Resultado esperado: 12/20.
+
+### Escenarios adicionales
+
+Se prepararán generadores para:
+
+- Ambos participantes obtienen 20/20.
+- Ambos participantes obtienen 0/20.
+- A gana.
+- B gana.
+- Ambos empatan.
+
+Los escenarios deberán ser deterministas y reutilizables en las pruebas unitarias, de integración y E2E.
+
+Los fixtures solo se utilizarán en el entorno de pruebas y no formarán parte del comportamiento de producción.
 ---
 
 # 5. Catálogo de pruebas unitarias
@@ -221,7 +265,7 @@ Archivo previsto: `scoring.test.ts`.
 | UNIT-036 | A obtiene 9 puntos y B obtiene 17. | Ganador B. |
 | UNIT-037 | A obtiene 10 puntos y B obtiene 10. | Empate. |
 | UNIT-038 | Calcular porcentajes de acierto. | Valores correctos. |
-| UNIT-039 | Registrar una adivinanza mediante selección. | Se registra inmediatamente, sin respuesta provisional. |
+| UNIT-039 | A obtiene exactamente un acierto entre las 20 preguntas. | 1 punto. |
 | UNIT-040 | Calcular resultados con datos incompletos. | No se generan resultados finales válidos. |
 
 ## 5.4. Integridad e inmutabilidad
@@ -262,7 +306,7 @@ Archivo previsto: `validation.test.ts`.
 | UNIT-056 | Nombre de 24 caracteres. | Aceptado. |
 | UNIT-057 | Nombre superior a 24 caracteres. | Rechazado. |
 | UNIT-058 | Opciones con texto duplicado en una pregunta. | Banco rechazado. |
-| UNIT-059 | Intentar iniciar con un banco inválido. | Partida no iniciada. |
+| UNIT-059 | START_GAME recibe metadatos de preguntas inválidos o incompletos (número incorrecto, identificadores duplicados, número incorrecto de opciones, opciones duplicadas, identificadores vacíos). | Acción rechazada. |
 | UNIT-060 | Comparar adivinanza con respuesta original. | Coincidencia o diferencia correctamente identificada. |
 | UNIT-061 | Registrar una opción inexistente en la pregunta actual. | Acción rechazada. |
 | UNIT-062 | Intentar modificar una respuesta personal confirmada. | Acción rechazada y estado intacto. |
@@ -286,6 +330,7 @@ Archivo previsto: `gameController.integration.test.ts`.
 | INT-006 | Completar las adivinanzas de B. | Se cambia a las respuestas personales de B tras continuar. |
 | INT-007 | Completar una partida. | Se obtienen resultados coherentes con las respuestas registradas. |
 | INT-008 | Reiniciar una partida. | Se presenta un nuevo estado vacío. |
+| INT-009 | Intentar iniciar una partida con un banco de preguntas inválido. | El controlador rechaza la inicialización, muestra un error controlado y mantiene la partida en estado idle. |
 
 También se comprobará que la interfaz no implemente por su cuenta las reglas de puntuación.
 
@@ -312,6 +357,7 @@ Archivo previsto: `ui.spec.ts`.
 | UI-011 | Mostrar resultados. | Se presentan puntuaciones, porcentajes y ganador o empate. |
 | UI-012 | Evaluar una adivinanza. | Los botones de opciones quedan bloqueados. |
 | UI-013 | Mantener el feedback. | El resultado permanece visible hasta pulsar «Siguiente». |
+| UI-014 | Comprobar los controles disponibles en cada modalidad y fase. | En `answering_A` y `answering_B` se muestra «Confirmar respuesta» y no aparece «Siguiente». En `guessing_A_by_B` y `guessing_B_by_A`, «Siguiente» no está disponible antes de evaluar la adivinanza y queda habilitado después de mostrar el feedback. |
 
 Las comprobaciones de interfaz deberán utilizar selectores accesibles y evitar depender de detalles internos frágiles del HTML.
 
@@ -335,6 +381,7 @@ Los escenarios utilizarán datos de prueba controlados, de modo que las puntuaci
 | E2E-008 | Completar una partida y comenzar otra. | No se conserva información anterior. |
 | E2E-009 | Intentar acceder a fases posteriores prematuramente. | No se permite saltar fases. |
 | E2E-010 | Realizar pulsaciones rápidas y repetidas. | No se duplican registros, puntos ni transiciones. |
+| E2E-011 | Comprobar el orden del banco de preguntas y opciones durante las cuatro fases. | Ambos participantes reciben exactamente las mismas 20 preguntas, con las mismas cuatro opciones y en idéntico orden. |
 
 ## 8.1. Requisitos de la E2E-001
 
@@ -707,7 +754,7 @@ Cualquier modificación de un criterio deberá comprobar su impacto en la matriz
 
 # 19. Estado del documento
 
-**Versión:** 0.2  
+**Versión:** 0.2\
 **Estado:** Plan de pruebas definido, pendiente de ejecución.
 
 Las pruebas descritas son especificaciones de validación y todavía no constituyen resultados de ejecución.
