@@ -85,6 +85,7 @@ La documentación técnica y funcional se encuentra en `docs/`.
 | [ADR-001-no-backend.md](docs/decisions/ADR-001-no-backend.md) | Decisión de no incorporar backend |
 | [ADR-002-volatile-memory.md](docs/decisions/ADR-002-volatile-memory.md) | Decisión sobre almacenamiento temporal |
 | [ADR-003-pwa-strategy.md](docs/decisions/ADR-003-pwa-strategy.md) | Estrategia PWA y funcionamiento offline |
+| [BOLT.md](BOLT.md) | Instrucciones operativas y orden de implementación para agentes de desarrollo |
 
 En la raíz del repositorio también se encuentra `AGENTS.md`, con instrucciones y criterios de trabajo para los agentes de desarrollo.
 
@@ -93,6 +94,7 @@ En la raíz del repositorio también se encuentra `AGENTS.md`, con instrucciones
 juegoParejasFranand/
 ├── .gitignore
 ├── AGENTS.md
+├── BOLT.md
 ├── README.md
 └── docs/
     ├── architecture.md

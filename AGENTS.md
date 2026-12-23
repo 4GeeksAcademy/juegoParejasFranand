@@ -19,6 +19,8 @@ The objective is to ensure that implementation follows the approved specificatio
 
 Agents must not introduce functionality, technologies or architectural decisions without justification and approval.
 
+For operational implementation instructions (build order, conventions, quick reference), see `BOLT.md`.
+
 # 2. Source of truth
 
 Before modifying the project, consult the following documents.
