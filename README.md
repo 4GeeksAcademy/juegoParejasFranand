@@ -128,4 +128,66 @@ Las instrucciones de instalación, configuración y ejecución se incorporarán 
 
 ---
 
+## 8. Publicación en App Store y Google Play
+
+La aplicación es una **PWA (Progressive Web App)** y ya funciona offline. Para publicarla en las tiendas oficiales, necesitas envolverla en un "wrapper" nativo. Hay dos opciones principales:
+
+### 🚀 Opción recomendada: Capacitor (apps nativas)
+
+[Capacitor](https://capacitorjs.com/) es la herramienta oficial del equipo Ionic. Convierte la PWA en una aplicación Android/iOS nativa con un puente WebView.
+
+**Requisitos previos:**
+
+| Para Google Play | Para App Store |
+|---|---|
+| Android Studio (gratuito, Windows/macOS) | Xcode (solo macOS) |
+| Cuenta de desarrollador Google (25$ única) | Cuenta de desarrollador Apple (99$/año) |
+
+**Pasos:**
+
+```bash
+# 1. Instalar Capacitor
+npm install @capacitor/core @capacitor/cli
+
+# 2. Inicializar (cambia el bundleId por tu dominio real)
+npx cap init "Couple Quiz" "com.tudominio.couplequiz"
+
+# 3. Añadir plataformas
+npx cap add android
+npx cap add ios  # solo en macOS
+
+# 4. Compilar la web y copiar a las plataformas nativas
+npm run build
+npx cap copy
+
+# 5. Abrir el IDE nativo
+npx cap open android   # Android Studio
+npx cap open ios       # Xcode (macOS)
+```
+
+Desde Android Studio / Xcode, solo compilas la app en modo release y la subes a la tienda correspondiente.
+
+> 💡 **Alternativa gratuita para iOS sin Mac:** Puedes usar servicios en la nube como [MacinCloud](https://www.macincloud.com/) o [Codemagic](https://codemagic.io/) para compilar la app iOS de forma remota.
+
+### ⚡ Opción rápida: PWABuilder
+
+[PWABuilder](https://www.pwabuilder.com/) genera los wrappers nativos sin instalar nada en tu máquina:
+
+1. Ejecuta `npm run build` para generar la carpeta `dist/`
+2. Sube la app a un servidor (p.ej., Netlify, Vercel, GitHub Pages)
+3. Ve a [pwabuilder.com](https://www.pwabuilder.com/) e introduce la URL
+4. Descarga los paquetes Android (APK/AAB) e iOS listos para firmar
+
+**Ventaja:** No necesitas Android Studio ni Xcode para generar los paquetes.
+
+**Desventaja:** Los paquetes iOS requieren una cuenta de desarrollador Apple para firmarlos.
+
+### 📱 Consejos adicionales
+
+- **Splash screen:** Capacitor permite configurar una pantalla de carga nativa con `@capacitor/splash-screen`
+- **Iconos:** Asegúrate de tener iconos en todas las resoluciones (la PWA ya tiene 192×192 y 512×512)
+- **Política de privacidad:** Tanto Google como Apple exigen un enlace a una política de privacidad en el formulario de publicación
+
+---
+
 Proyecto personal de desarrollo de una PWA con TypeScript.
